@@ -228,7 +228,8 @@ function InvoiceList({ onNew, onOpen }) {
             {!error && rows && filtered.length === 0 && (
               <tr>
                 <td colSpan={6} className="px-4 py-8 text-center text-gray-500">
-                  Koi invoice nahi mila. Upar + dabao.
+                  
+                  No invoices found. Click + above to create a new invoice.
                 </td>
               </tr>
             )}
