@@ -47,6 +47,19 @@ function useLiveClock() {
   return now;
 }
 
+const PATHS = {
+  chart: "M3 17l6-6 4 4 8-8",
+  chevron: "M9 5l7 7-7 7",
+};
+
+function Icon({ name, className = "h-4 w-4" }) {
+  return (
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" className={className}>
+      <path d={PATHS[name]} />
+    </svg>
+  );
+}
+
 function KpiCard({ label, value, hint, tone, icon }) {
   const tones = {
     violet: "bg-violet-50 text-violet-600",
@@ -191,6 +204,20 @@ const STATUS_PILL = {
   cancelled: "bg-zinc-100 text-zinc-500 border-zinc-200",
 };
 
+const QUICK_ACTIONS = [
+  { label: "Create Invoice", href: "/sale/digital-invoicing", tone: "bg-violet-50 text-violet-700 hover:bg-violet-100", badge: "bg-violet-600", icon: "＋" },
+  { label: "View Reports", href: "/reports", tone: "bg-sky-50 text-sky-700 hover:bg-sky-100", badge: "bg-sky-600", icon: "▦" },
+  { label: "Manage Products", href: "/setups/inventory", tone: "bg-emerald-50 text-emerald-700 hover:bg-emerald-100", badge: "bg-emerald-600", icon: "▣" },
+];
+
+// Reports ke links apne routes ke hisaab se change kar lein
+const REPORTS = [
+  { label: "Ledger Report", href: "/reports" },
+  { label: "Party Ledger Report", href: "/reports" },
+  { label: "Outstanding Report", href: "/reports" },
+  { label: "Sale Tax Report", href: "/reports" },
+];
+
 export default function DashboardPage() {
   const now = useLiveClock();
   const h = karachiHour(now);
@@ -229,7 +256,7 @@ export default function DashboardPage() {
   return (
     <AppShell>
       <div className="space-y-6">
-        {/* Header */}
+        {/* Header: greeting + user ka naam + live time + date */}
         <div className="flex flex-col md:flex-row md:items-end md:justify-between gap-4">
           <div>
             <h1 className="text-3xl font-semibold text-ledger-ink">
@@ -261,9 +288,7 @@ export default function DashboardPage() {
                 <p className="text-sm text-gray-500">Last 6 months sales (Debit Notes are deducted)</p>
               </div>
               <div className="text-right">
-                <p className="text-2xl font-semibold text-ledger-ink">
-                  {summary ? rs(summary.totalSales) : "—"}
-                </p>
+                <p className="text-2xl font-semibold text-ledger-ink">{summary ? rs(summary.totalSales) : "—"}</p>
                 <p className="text-xs text-gray-400">Total sales</p>
               </div>
             </div>
@@ -278,7 +303,7 @@ export default function DashboardPage() {
 
           <div className="bg-white rounded-2xl border border-ledger-line p-6 shadow-[0_6px_24px_rgba(124,58,237,0.06)]">
             <h2 className="text-lg font-semibold text-ledger-ink">Invoice Status</h2>
-           <p className="text-sm text-gray-500 mb-5">Breakdown of all invoices</p>
+            <p className="text-sm text-gray-500 mb-5">Breakdown of all invoices</p>
             {summary ? (
               <StatusDonut paid={sc.paid || 0} pending={pending} overdue={sc.overdue || 0} />
             ) : (
@@ -289,78 +314,90 @@ export default function DashboardPage() {
 
         {/* KPI cards */}
         <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-5">
-          <KpiCard label="Total Invoices" value={summary ? fmtNum(summary.totalCount) : "—"} hint="Cancel" tone="violet" icon="🧾" />
+          <KpiCard label="Total Invoices" value={summary ? fmtNum(summary.totalCount) : "—"} hint="All" tone="violet" icon="🧾" />
           <KpiCard label="Total Sales" value={summary ? `Rs. ${compact(summary.totalSales)}` : "—"} hint={summary ? rs(summary.totalSales) : ""} tone="emerald" icon="💰" />
           <KpiCard label="Pending Invoices" value={summary ? fmtNum(pending) : "—"} hint="Draft + Sent" tone="amber" icon="⏳" />
           <KpiCard label="Customers" value={customerCount === null ? "—" : fmtNum(customerCount)} hint="Registered" tone="sky" icon="👥" />
         </div>
 
-        {/* Quick actions + Recent invoices */}
-        <div className="grid grid-cols-1 xl:grid-cols-3 gap-5">
+        {/* Quick actions + Reports */}
+        <div className="grid grid-cols-1 xl:grid-cols-2 gap-5">
           <div className="bg-white rounded-2xl border border-ledger-line p-6">
             <h2 className="text-lg font-semibold text-ledger-ink mb-4">Quick Actions</h2>
             <div className="space-y-3">
-              <Link href="/sale/digital-invoicing" className="flex items-center gap-3 rounded-xl bg-violet-50 hover:bg-violet-100 px-4 py-3 text-sm font-medium text-violet-700 transition">
-                <span className="h-8 w-8 rounded-lg bg-violet-600 text-white flex items-center justify-center">＋</span>
-                Create Invoice
-              </Link>
-              <Link href="/reports" className="flex items-center gap-3 rounded-xl bg-sky-50 hover:bg-sky-100 px-4 py-3 text-sm font-medium text-sky-700 transition">
-                <span className="h-8 w-8 rounded-lg bg-sky-600 text-white flex items-center justify-center">▦</span>
-                View Reports
-              </Link>
-              <Link href="/setups/inventory" className="flex items-center gap-3 rounded-xl bg-emerald-50 hover:bg-emerald-100 px-4 py-3 text-sm font-medium text-emerald-700 transition">
-                <span className="h-8 w-8 rounded-lg bg-emerald-600 text-white flex items-center justify-center">▣</span>
-                Manage Products
-              </Link>
+              {QUICK_ACTIONS.map((q) => (
+                <Link key={q.label} href={q.href} className={`flex items-center gap-3 rounded-xl px-4 py-3 text-sm font-medium transition ${q.tone}`}>
+                  <span className={`h-8 w-8 rounded-lg text-white flex items-center justify-center ${q.badge}`}>{q.icon}</span>
+                  {q.label}
+                </Link>
+              ))}
             </div>
           </div>
 
-          <div className="xl:col-span-2 bg-white rounded-2xl border border-ledger-line p-6">
+          <div className="bg-white rounded-2xl border border-ledger-line p-6">
             <div className="flex items-center justify-between mb-4">
-              <h2 className="text-lg font-semibold text-ledger-ink">Recent Invoices</h2>
-              <Link href="/reports" className="text-sm font-medium text-violet-600 hover:underline">
-                View All →
-              </Link>
+              <h2 className="text-lg font-semibold text-ledger-ink">Reports</h2>
+              <Link href="/reports" className="text-sm font-medium text-violet-600 hover:underline">View All →</Link>
             </div>
-            <div className="overflow-x-auto">
-              <table className="w-full text-sm">
-                <thead>
-                  <tr className="text-left text-gray-400 border-b border-ledger-line">
-                    <th className="py-2 font-medium">Invoice #</th>
-                    <th className="py-2 font-medium">Customer</th>
-                    <th className="py-2 font-medium text-right">Amount</th>
-                    <th className="py-2 font-medium">Date</th>
-                    <th className="py-2 font-medium">Status</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {recent.length === 0 && (
-                    <tr>
-                      <td colSpan={5} className="py-6 text-center text-gray-400">
-                        {summary ? "No recent invoices" : "Loading…"}
-                      </td>
-                    </tr>
-                  )}
-                  {recent.map((inv) => (
-                    <tr key={inv._id} className="border-b border-ledger-line/60 last:border-0 hover:bg-violet-50/40">
-                      <td className="py-3 font-medium text-ledger-ink">{inv.number}</td>
-                      <td className="py-3 text-gray-600">{inv.client?.name || "—"}</td>
-                      <td className="py-3 text-right text-ledger-ink">{rs(inv.total)}</td>
-                      <td className="py-3 text-gray-500">{shortDate(inv.date)}</td>
-                      <td className="py-3">
-                        <span className={`inline-block rounded-full border px-2.5 py-0.5 text-xs font-medium capitalize ${STATUS_PILL[inv.status] || STATUS_PILL.draft}`}>
-                          {inv.status}
-                        </span>
-                      </td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
+            <ul className="divide-y divide-ledger-line">
+              {REPORTS.map((r) => (
+                <li key={r.label}>
+                  <Link href={r.href} className="flex items-center justify-between py-3 text-sm font-medium text-gray-700 hover:text-violet-600">
+                    {r.label}
+                    <Icon name="chevron" className="h-4 w-4 text-gray-400" />
+                  </Link>
+                </li>
+              ))}
+            </ul>
           </div>
         </div>
 
-        <p className="text-center text-sm text-gray-400 italic">“Create by <a href="https://softtechnix.com" target="_blank" rel="noopener noreferrer" className="text-violet-600 hover:underline">Soft-Technix</a>.”</p>
+        {/* Recent invoices */}
+        <div className="bg-white rounded-2xl border border-ledger-line p-6">
+          <div className="flex items-center justify-between mb-4">
+            <h2 className="text-lg font-semibold text-ledger-ink">Recent Invoices</h2>
+            <Link href="/reports" className="text-sm font-medium text-violet-600 hover:underline">View All →</Link>
+          </div>
+          <div className="overflow-x-auto">
+            <table className="w-full text-sm">
+              <thead>
+                <tr className="text-left text-gray-400 border-b border-ledger-line">
+                  <th className="py-2 font-medium">Invoice #</th>
+                  <th className="py-2 font-medium">Customer</th>
+                  <th className="py-2 font-medium text-right">Amount</th>
+                  <th className="py-2 font-medium">Date</th>
+                  <th className="py-2 font-medium">Status</th>
+                </tr>
+              </thead>
+              <tbody>
+                {recent.length === 0 && (
+                  <tr>
+                    <td colSpan={5} className="py-6 text-center text-gray-400">
+                      {summary ? "No recent invoices" : "Loading…"}
+                    </td>
+                  </tr>
+                )}
+                {recent.map((inv) => (
+                  <tr key={inv._id} className="border-b border-ledger-line/60 last:border-0 hover:bg-violet-50/40">
+                    <td className="py-3 font-medium text-ledger-ink">{inv.number}</td>
+                    <td className="py-3 text-gray-600">{inv.client?.name || "—"}</td>
+                    <td className="py-3 text-right text-ledger-ink">{rs(inv.total)}</td>
+                    <td className="py-3 text-gray-500">{shortDate(inv.date)}</td>
+                    <td className="py-3">
+                      <span className={`inline-block rounded-full border px-2.5 py-0.5 text-xs font-medium capitalize ${STATUS_PILL[inv.status] || STATUS_PILL.draft}`}>
+                        {inv.status}
+                      </span>
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <p className="text-center text-sm text-gray-400 italic">
+          “Create by <a href="https://softtechnix.com" target="_blank" rel="noopener noreferrer" className="text-violet-600 hover:underline">Soft-Technix</a>.”
+        </p>
       </div>
     </AppShell>
   );
