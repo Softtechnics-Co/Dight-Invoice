@@ -143,7 +143,7 @@ export default function AppShell({ children }) {
   return (
     <div className="min-h-screen flex bg-ledger-bg">
       {/* Sidebar */}
-      <aside className="w-64 shrink-0 bg-white border-r border-ledger-line flex flex-col no-print">
+      <aside className="w-64 shrink-0 bg-white border-r border-ledger-line flex flex-col no-print sticky top-0 h-screen">
         <div className="px-5 py-5 flex items-center gap-3">
           <div className="w-10 h-10 rounded-xl bg-ledger-hero flex items-center justify-center text-white shrink-0 shadow-[0_4px_14px_rgba(124,58,237,0.35)]">
             <Icon name="doc" className="h-5 w-5" />
