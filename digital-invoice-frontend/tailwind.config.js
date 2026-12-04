@@ -8,23 +8,24 @@ module.exports = {
     extend: {
       colors: {
         ledger: {
-          bg: "#F5F6FB",       // soft navy-tinted white page background
-          surface: "#FFFFFF",  // card surface
-          ink: "#12134C",      // brand navy text
-          line: "#E1E3F3",     // soft navy-tinted border
-          accent: "#12134C",   // brand navy — primary
-          accentDark: "#0B0C30",
-          accent2: "#E11D48",  // rose — danger/secondary
-          accent3: "#059669",  // emerald — success
-          accent4: "#D97706",  // amber — warning/pending
-          accent5: "#0891B2",  // cyan — info
+          bg: "#F6F5FD",
+          surface: "#FFFFFF",
+          ink: "#241E3D",
+          line: "#E4E1F7",
+          accent: "#7C3AED",
+          accentDark: "#5B21B6",
+          accent2: "#E11D48",
+          accent3: "#059669",
+          accent4: "#D97706",
+          accent5: "#0891B2",
         },
       },
       backgroundImage: {
-        "ledger-hero": "linear-gradient(135deg, #12134C 0%, #0B0C30 50%, #1F2572 100%)",
-        "ledger-card": "linear-gradient(135deg, #12134C 0%, #0891B2 100%)",
+        "ledger-hero": "linear-gradient(135deg, #7C3AED 0%, #5B21B6 45%, #DB2777 100%)",
+        "ledger-card": "linear-gradient(135deg, #7C3AED 0%, #0891B2 100%)",
       },
       fontFamily: {
+        sans: ["var(--font-inter)", "ui-sans-serif", "system-ui", "sans-serif"],
         serif: ["Georgia", "Cambria", "Times New Roman", "serif"],
         mono: ["Menlo", "Consolas", "monospace"],
       },
