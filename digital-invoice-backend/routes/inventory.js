@@ -2,7 +2,7 @@ import InventoryItem from "../models/InventoryItem.js";
 import StockMovement from "../models/StockMovement.js";
 import { createCrudRouter } from "../utils/crud.js";
 
-const router = createCrudRouter(InventoryItem, { populate: ["category", "site"] });
+const router = createCrudRouter(InventoryItem, { populate: ["category", "site"], writeRole: "staff" });
 
 // POST /api/inventory/:id/stock-in -> record a purchase, increases stockBalance
 router.post("/:id/stock-in", async (req, res) => {
