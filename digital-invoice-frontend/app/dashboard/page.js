@@ -7,19 +7,18 @@ import { apiFetch } from "@/lib/api";
 
 const TZ = "Asia/Karachi";
 
-// Routes apne project ke hisaab se check/change kar lein
 const QUICK_ACCESS = [
-  { label: "Customer", href: "/setups/customers", icon: "users", tone: "bg-blue-100 text-blue-600" },
-  { label: "Product Category", href: "/setups/categories", icon: "grid", tone: "bg-violet-100 text-violet-600" },
+  { label: "Customer", href: "/setups/customer", icon: "users", tone: "bg-blue-100 text-blue-600" },
+  { label: "Product Category", href: "/setups/category", icon: "grid", tone: "bg-violet-100 text-violet-600" },
   { label: "Product", href: "/setups/inventory", icon: "box", tone: "bg-sky-100 text-sky-600" },
   { label: "Sale Tax Invoice", href: "/sale/digital-invoicing", icon: "doc", tone: "bg-indigo-100 text-indigo-600" },
 ];
 
 const REPORTS = [
-  { label: "Ledger Report", href: "/reports" },
-  { label: "Party Ledger Report", href: "/reports" },
-  { label: "Outstanding Report", href: "/reports" },
-  { label: "Sale Tax Report", href: "/reports" },
+  { label: "Ledger Report", href: "/reports/ledger" },
+  { label: "Party Ledger Report", href: "/reports/party-ledger" },
+  { label: "Outstanding Report", href: "/reports/outstanding" },
+  { label: "Sale Tax Report", href: "/reports/sale-tax" },
 ];
 
 const rs = (n) =>
@@ -57,11 +56,12 @@ const PATHS = {
   chart: "M3 17l6-6 4 4 8-8",
   book: "M4 19.5A2.5 2.5 0 016.5 17H20V3H6.5A2.5 2.5 0 004 5.5v14zM4 19.5A2.5 2.5 0 006.5 22H20v-5",
   chevron: "M9 5l7 7-7 7",
+  bolt: "M13 2L3 14h9l-1 8 10-12h-9l1-8z",
 };
 
 function Icon({ name, className = "h-5 w-5" }) {
   return (
-    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" className={className}>
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" className={className} aria-hidden="true">
       <path d={PATHS[name]} />
     </svg>
   );
@@ -80,7 +80,7 @@ function KpiCard({ label, value, tone }) {
     <div className={`rounded-2xl border border-slate-100 p-5 shadow-sm ${t.card}`}>
       <div className="flex items-center gap-3">
         <div className={`flex h-10 w-10 items-center justify-center rounded-xl ${t.icon}`}>
-          <Icon name={t.icoName} className="h-5 w-5" />
+          <Icon name={t.icoName} />
         </div>
         <p className="text-sm font-medium text-slate-600">{label}</p>
       </div>
@@ -117,14 +117,14 @@ export default function DashboardPage() {
 
   const kpis = [
     { label: "Total Invoices", value: summary ? fmtNum(summary.totalCount) : "—", tone: "blue" },
-    { label: "Total Sales", value: summary ? `Rs. ${compact(summary.totalSales)}` : "—", tone: "green" },
+    { label: "Total Sales", value: summary ? rs(summary.totalSales) : "—", tone: "green" },
     { label: "Pending Invoices", value: summary ? fmtNum(pending) : "—", tone: "orange" },
     { label: "Customers", value: customerCount === null ? "—" : fmtNum(customerCount), tone: "purple" },
   ];
 
   return (
     <AppShell>
-      <div className="space-y-6 p-4 md:p-6">
+      <div className="space-y-6">
         {/* Header */}
         <div className="flex flex-col gap-2 md:flex-row md:items-center md:justify-between">
           <h1 className="text-2xl font-bold text-slate-900">Dashboard</h1>
@@ -154,7 +154,7 @@ export default function DashboardPage() {
         <div className="grid grid-cols-1 gap-5 lg:grid-cols-2">
           <div className="rounded-2xl border border-slate-100 bg-white p-5 shadow-sm">
             <div className="mb-4 flex items-center gap-2">
-              <span className="text-lg text-amber-500">⚡</span>
+              <Icon name="bolt" className="h-5 w-5 text-amber-500" />
               <h2 className="font-semibold text-slate-900">Quick Access</h2>
             </div>
             <div className="grid grid-cols-2 gap-3">
