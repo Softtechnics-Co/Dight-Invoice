@@ -153,7 +153,7 @@ export default function DashboardPage() {
           <div className="rounded-2xl border border-slate-200/70 bg-white p-5 shadow-[0_1px_2px_rgba(15,23,42,0.04)]">
             <div className="mb-4 flex items-center gap-2">
               <Icon name="bolt" className="h-5 w-5 text-amber-500" />
-              <h2 className="font-semibold text-slate-900">Quick Access</h2>
+              <h2 className="text-lg font-extrabold text-slate-900">Quick Access</h2>
             </div>
             <div className="grid grid-cols-2 gap-3">
               {QUICK_ACCESS.map((q) => (
@@ -165,7 +165,7 @@ export default function DashboardPage() {
                   <div className={`flex h-12 w-12 items-center justify-center rounded-xl ${q.chip}`}>
                     <Icon name={q.icon} />
                   </div>
-                  <span className="text-sm font-medium text-slate-700">{q.label}</span>
+                  <span className="text-sm font-bold text-slate-800">{q.label}</span>
                 </Link>
               ))}
             </div>
