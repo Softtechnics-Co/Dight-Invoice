@@ -8,26 +8,23 @@ import { apiFetch } from "@/lib/api";
 const TZ = "Asia/Karachi";
 
 const QUICK_ACCESS = [
-  { label: "Customer", href: "/setups/customer", icon: "users", tone: "bg-blue-100 text-blue-600" },
-  { label: "Product Category", href: "/setups/category", icon: "grid", tone: "bg-violet-100 text-violet-600" },
-  { label: "Product", href: "/setups/inventory", icon: "box", tone: "bg-sky-100 text-sky-600" },
-  { label: "Sale Tax Invoice", href: "/sale/digital-invoicing", icon: "doc", tone: "bg-indigo-100 text-indigo-600" },
+  { label: "Customer", href: "/setups/customer", icon: "users", tile: "bg-blue-50", chip: "bg-blue-100 text-blue-600" },
+  { label: "Product Category", href: "/setups/category", icon: "grid", tile: "bg-violet-50", chip: "bg-violet-100 text-violet-600" },
+  { label: "Product", href: "/setups/inventory", icon: "box", tile: "bg-cyan-50", chip: "bg-cyan-100 text-cyan-600" },
+  { label: "Sale Tax Invoice", href: "/sale/digital-invoicing", icon: "doc", tile: "bg-indigo-50", chip: "bg-indigo-100 text-indigo-600" },
 ];
 
 const REPORTS = [
-  { label: "Ledger Report", href: "/reports/ledger" },
-  { label: "Party Ledger Report", href: "/reports/party-ledger" },
-  { label: "Outstanding Report", href: "/reports/outstanding" },
-  { label: "Sale Tax Report", href: "/reports/sale-tax" },
+  { label: "Ledger Report", href: "/reports/ledger", icon: "book", color: "text-blue-600" },
+  { label: "Party Ledger Report", href: "/reports/party-ledger", icon: "users", color: "text-violet-600" },
+  { label: "Outstanding Report", href: "/reports/outstanding", icon: "clock", color: "text-amber-600" },
+  { label: "Sale Tax Report", href: "/reports/sale-tax", icon: "percent", color: "text-emerald-600" },
 ];
 
 const rs = (n) =>
   new Intl.NumberFormat("en-PK", { style: "currency", currency: "PKR", maximumFractionDigits: 0 })
     .format(Number(n) || 0)
     .replace("PKR", "Rs.");
-
-const compact = (n) =>
-  new Intl.NumberFormat("en-PK", { notation: "compact", maximumFractionDigits: 2 }).format(Number(n) || 0);
 
 const fmtNum = (n) => (Number(n) || 0).toLocaleString("en-PK");
 
@@ -48,15 +45,16 @@ function useLiveClock() {
 
 const PATHS = {
   doc: "M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z",
-  money: "M12 8c-2.2 0-4 .9-4 2s1.8 2 4 2 4 .9 4 2-1.8 2-4 2m0-8V6m0 10v2m9-4a9 9 0 11-18 0 9 9 0 0118 0z",
+  chart: "M3 17l6-6 4 4 8-8",
   clock: "M12 6v6l4 2m6-2a10 10 0 11-20 0 10 10 0 0120 0z",
   users: "M17 20h5v-2a4 4 0 00-3-3.87M9 20H4v-2a4 4 0 013-3.87m6-4.13a4 4 0 11-8 0 4 4 0 018 0zm6 0a3 3 0 11-6 0 3 3 0 016 0z",
   grid: "M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h6v6h-6z",
   box: "M3 7l9-4 9 4-9 4-9-4zm0 0v10l9 4 9-4V7M12 11v10",
-  chart: "M3 17l6-6 4 4 8-8",
   book: "M4 19.5A2.5 2.5 0 016.5 17H20V3H6.5A2.5 2.5 0 004 5.5v14zM4 19.5A2.5 2.5 0 006.5 22H20v-5",
+  percent: "M19 5L5 19M6.5 6.5a1.5 1.5 0 100 3 1.5 1.5 0 000-3zm11 8a1.5 1.5 0 100 3 1.5 1.5 0 000-3z",
   chevron: "M9 5l7 7-7 7",
   bolt: "M13 2L3 14h9l-1 8 10-12h-9l1-8z",
+  wallet: "M3 7a2 2 0 012-2h13a1 1 0 011 1v3M3 7v10a2 2 0 002 2h14a1 1 0 001-1v-3M3 7h16m1 4h-4a2 2 0 000 4h4v-4z",
 };
 
 function Icon({ name, className = "h-5 w-5" }) {
@@ -68,19 +66,19 @@ function Icon({ name, className = "h-5 w-5" }) {
 }
 
 const KPI_TONES = {
-  blue: { card: "bg-blue-50/70", icon: "bg-blue-100 text-blue-600", icoName: "doc" },
-  green: { card: "bg-emerald-50/70", icon: "bg-emerald-100 text-emerald-600", icoName: "chart" },
-  orange: { card: "bg-orange-50/70", icon: "bg-orange-100 text-orange-500", icoName: "clock" },
-  purple: { card: "bg-violet-50/70", icon: "bg-violet-100 text-violet-600", icoName: "users" },
+  blue: { card: "bg-blue-50", chip: "bg-blue-100 text-blue-600", icon: "doc" },
+  green: { card: "bg-emerald-50", chip: "bg-emerald-100 text-emerald-600", icon: "chart" },
+  orange: { card: "bg-orange-50", chip: "bg-orange-100 text-orange-500", icon: "clock" },
+  purple: { card: "bg-violet-50", chip: "bg-violet-100 text-violet-600", icon: "users" },
 };
 
 function KpiCard({ label, value, tone }) {
   const t = KPI_TONES[tone];
   return (
-    <div className={`rounded-2xl border border-slate-100 p-5 shadow-sm ${t.card}`}>
+    <div className={`rounded-2xl border border-white p-5 shadow-[0_1px_2px_rgba(15,23,42,0.04)] ${t.card}`}>
       <div className="flex items-center gap-3">
-        <div className={`flex h-10 w-10 items-center justify-center rounded-xl ${t.icon}`}>
-          <Icon name={t.icoName} />
+        <div className={`flex h-10 w-10 items-center justify-center rounded-xl ${t.chip}`}>
+          <Icon name={t.icon} />
         </div>
         <p className="text-sm font-medium text-slate-600">{label}</p>
       </div>
@@ -152,7 +150,7 @@ export default function DashboardPage() {
 
         {/* Quick Access + Reports */}
         <div className="grid grid-cols-1 gap-5 lg:grid-cols-2">
-          <div className="rounded-2xl border border-slate-100 bg-white p-5 shadow-sm">
+          <div className="rounded-2xl border border-slate-200/70 bg-white p-5 shadow-[0_1px_2px_rgba(15,23,42,0.04)]">
             <div className="mb-4 flex items-center gap-2">
               <Icon name="bolt" className="h-5 w-5 text-amber-500" />
               <h2 className="font-semibold text-slate-900">Quick Access</h2>
@@ -162,9 +160,9 @@ export default function DashboardPage() {
                 <Link
                   key={q.label}
                   href={q.href}
-                  className="flex flex-col items-center gap-3 rounded-xl border border-slate-100 bg-slate-50/60 p-6 text-center transition hover:-translate-y-0.5 hover:shadow-md"
+                  className={`flex flex-col items-center gap-3 rounded-xl p-6 text-center transition hover:-translate-y-0.5 hover:shadow-md ${q.tile}`}
                 >
-                  <div className={`flex h-12 w-12 items-center justify-center rounded-xl ${q.tone}`}>
+                  <div className={`flex h-12 w-12 items-center justify-center rounded-xl ${q.chip}`}>
                     <Icon name={q.icon} />
                   </div>
                   <span className="text-sm font-medium text-slate-700">{q.label}</span>
@@ -173,20 +171,20 @@ export default function DashboardPage() {
             </div>
           </div>
 
-          <div className="rounded-2xl border border-slate-100 bg-white p-5 shadow-sm">
+          <div className="rounded-2xl border border-slate-200/70 bg-white p-5 shadow-[0_1px_2px_rgba(15,23,42,0.04)]">
             <div className="mb-4 flex items-center justify-between">
               <div className="flex items-center gap-2">
                 <Icon name="chart" className="h-5 w-5 text-emerald-600" />
                 <h2 className="font-semibold text-slate-900">Reports</h2>
               </div>
-              <Link href="/reports" className="text-sm font-medium text-violet-600 hover:underline">View All →</Link>
+              <Link href="/reports" className="text-sm font-medium text-indigo-600 hover:underline">View All →</Link>
             </div>
             <ul className="divide-y divide-slate-100">
               {REPORTS.map((r) => (
                 <li key={r.label}>
-                  <Link href={r.href} className="flex items-center justify-between py-3.5 text-sm font-medium text-slate-700 hover:text-violet-600">
+                  <Link href={r.href} className="flex items-center justify-between py-3.5 text-sm font-medium text-slate-700 hover:text-indigo-600">
                     <span className="flex items-center gap-3">
-                      <Icon name="book" className="h-4 w-4 text-slate-400" />
+                      <Icon name={r.icon} className={`h-4 w-4 ${r.color}`} />
                       {r.label}
                     </span>
                     <Icon name="chevron" className="h-4 w-4 text-slate-400" />

@@ -141,40 +141,40 @@ export default function AppShell({ children }) {
   const loginTime = user?.iat ? new Date(user.iat * 1000).toLocaleString("en-PK") : null;
 
   return (
-    <div className="min-h-screen flex bg-ledger-bg">
+    <div className="min-h-screen flex bg-[#F5F7FB] font-sans">
       {/* Sidebar */}
-      <aside className="w-64 shrink-0 bg-white border-r border-ledger-line flex flex-col no-print sticky top-0 h-screen">
+      <aside className="w-64 shrink-0 bg-white border-r border-slate-200 flex flex-col no-print sticky top-0 h-screen">
         <div className="px-5 py-5 flex items-center gap-3">
-          <div className="w-10 h-10 rounded-xl bg-ledger-hero flex items-center justify-center text-white shrink-0 shadow-[0_4px_14px_rgba(124,58,237,0.35)]">
+          <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-indigo-500 to-blue-600 flex items-center justify-center text-white shrink-0 shadow-[0_4px_14px_rgba(79,70,229,0.35)]">
             <Icon name="doc" className="h-5 w-5" />
           </div>
           <div className="leading-tight">
-            <p className="text-[15px] font-semibold text-ledger-ink">Digital Invoicing</p>
-            <p className="text-xs text-gray-500">Software</p>
+            <p className="text-[15px] font-semibold text-slate-900">Digital Invoicing</p>
+            <p className="text-xs text-slate-500">Software</p>
           </div>
         </div>
 
         {/* Search */}
         <div className="px-4 pb-3 relative">
           <div className="relative">
-            <span className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400">
+            <span className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400">
               <Icon name="search" className="h-4 w-4" />
             </span>
             <input
               value={search}
               onChange={(e) => setSearch(e.target.value)}
               placeholder="Search menu..."
-              className="w-full text-sm border border-ledger-line rounded-lg pl-9 pr-3 py-2 bg-white focus:outline-none focus:ring-2 focus:ring-ledger-accent/30 focus:border-ledger-accent transition"
+              className="w-full text-sm border border-slate-200 rounded-lg pl-9 pr-3 py-2 bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500/25 focus:border-indigo-400 transition"
             />
           </div>
           {searchResults.length > 0 && (
-            <div className="absolute left-4 right-4 mt-1 bg-white border border-ledger-line rounded-lg shadow-lg z-20 overflow-hidden">
+            <div className="absolute left-4 right-4 mt-1 bg-white border border-slate-200 rounded-lg shadow-lg z-20 overflow-hidden">
               {searchResults.map((r) => (
                 <Link
                   key={r.href}
                   href={r.href}
                   onClick={() => setSearch("")}
-                  className="block px-3 py-2 text-sm hover:bg-ledger-accent/5"
+                  className="block px-3 py-2 text-sm hover:bg-indigo-50"
                 >
                   {r.parent ? `${r.parent} → ` : ""}
                   {r.label}
@@ -195,7 +195,7 @@ export default function AppShell({ children }) {
                   key={n.href}
                   href={n.href}
                   className={`flex items-center gap-3 px-3 py-2.5 rounded-lg mb-0.5 font-medium transition ${
-                    active ? "bg-ledger-accent/10 text-ledger-accent" : "text-slate-700 hover:bg-ledger-bg"
+                    active ? "bg-indigo-50 text-indigo-600" : "text-slate-700 hover:bg-slate-50"
                   }`}
                 >
                   <Icon name={n.icon} />
@@ -211,17 +211,17 @@ export default function AppShell({ children }) {
                 <button
                   onClick={() => setOpenGroups((p) => ({ ...p, [n.label]: !p[n.label] }))}
                   className={`w-full flex items-center justify-between px-3 py-2.5 rounded-lg font-medium transition ${
-                    groupActive ? "bg-ledger-accent/10 text-ledger-accent" : "text-slate-700 hover:bg-ledger-bg"
+                    groupActive ? "bg-indigo-50 text-indigo-600" : "text-slate-700 hover:bg-slate-50"
                   }`}
                 >
                   <span className="flex items-center gap-3">
                     <Icon name={n.icon} />
                     {n.label}
                   </span>
-                  <Icon name="chevron" className={`h-4 w-4 text-gray-400 transition-transform ${isOpen ? "rotate-180" : ""}`} />
+                  <Icon name="chevron" className={`h-4 w-4 text-slate-400 transition-transform ${isOpen ? "rotate-180" : ""}`} />
                 </button>
                 {isOpen && (
-                  <div className="mt-0.5 mb-1 ml-9 border-l border-ledger-line pl-3 space-y-0.5">
+                  <div className="mt-0.5 mb-1 ml-9 border-l border-slate-200 pl-3 space-y-0.5">
                     {n.items.map((item) => {
                       const active = pathname === item.href;
                       return (
@@ -230,8 +230,8 @@ export default function AppShell({ children }) {
                           href={item.href}
                           className={`block px-3 py-2 rounded-md transition ${
                             active
-                              ? "bg-ledger-accent text-white font-medium shadow-[0_4px_12px_rgba(124,58,237,0.3)]"
-                              : "text-gray-600 hover:text-ledger-accent hover:bg-ledger-bg"
+                              ? "bg-indigo-600 text-white font-medium shadow-[0_4px_12px_rgba(79,70,229,0.3)]"
+                              : "text-slate-600 hover:text-indigo-600 hover:bg-slate-50"
                           }`}
                         >
                           {item.label}
@@ -253,7 +253,7 @@ export default function AppShell({ children }) {
           </button>
         </nav>
 
-        <div className="px-5 py-3 border-t border-ledger-line text-[11px] text-gray-400">
+        <div className="px-5 py-3 border-t border-slate-200 text-[11px] text-slate-400">
           © {new Date().getFullYear()} Created by Soft Technix
         </div>
       </aside>
@@ -261,11 +261,11 @@ export default function AppShell({ children }) {
       {/* Main column */}
       <div className="flex-1 flex flex-col min-w-0">
         {/* Topbar */}
-        <header className="h-16 bg-white/80 backdrop-blur border-b border-ledger-line flex items-center justify-end gap-5 px-6 no-print sticky top-0 z-10">
+        <header className="h-16 bg-white/80 backdrop-blur border-b border-slate-200 flex items-center justify-end gap-5 px-6 no-print sticky top-0 z-10">
           <div className="relative">
             <button
               onClick={toggleNotif}
-              className="relative w-10 h-10 rounded-full flex items-center justify-center text-slate-500 hover:bg-ledger-accent/10 hover:text-ledger-accent transition"
+              className="relative w-10 h-10 rounded-full flex items-center justify-center text-slate-500 hover:bg-indigo-50 hover:text-indigo-600 transition"
               title="Notifications"
               aria-label="Notifications"
             >
@@ -274,28 +274,28 @@ export default function AppShell({ children }) {
             </button>
 
             {notifOpen && user && (
-              <div className="absolute right-0 mt-2 w-64 bg-white border border-ledger-line rounded-lg shadow-lg z-20 text-sm p-4">
-                <p className="font-medium text-ledger-ink">Login successful</p>
-                <p className="text-gray-500 mt-1">{user.name}</p>
-                <p className="text-gray-500">{user.email}</p>
-                <p className="text-gray-500 capitalize">Role: {user.role}</p>
-                {loginTime && <p className="text-gray-400 mt-2 text-xs">Signed in: {loginTime}</p>}
+              <div className="absolute right-0 mt-2 w-64 bg-white border border-slate-200 rounded-lg shadow-lg z-20 text-sm p-4">
+                <p className="font-medium text-slate-900">Login successful</p>
+                <p className="text-slate-500 mt-1">{user.name}</p>
+                <p className="text-slate-500">{user.email}</p>
+                <p className="text-slate-500 capitalize">Role: {user.role}</p>
+                {loginTime && <p className="text-slate-400 mt-2 text-xs">Signed in: {loginTime}</p>}
               </div>
             )}
           </div>
 
-          <span className="h-8 w-px bg-ledger-line" />
+          <span className="h-8 w-px bg-slate-200" />
 
           {user && (
             <div className="flex items-center gap-3 text-sm">
-              <div className="w-9 h-9 rounded-full bg-ledger-hero text-white flex items-center justify-center text-sm font-semibold shadow-[0_2px_8px_rgba(124,58,237,0.35)]">
+              <div className="w-9 h-9 rounded-full bg-gradient-to-br from-indigo-500 to-blue-600 text-white flex items-center justify-center text-sm font-semibold shadow-[0_2px_8px_rgba(79,70,229,0.35)]">
                 {user.name?.[0]?.toUpperCase() || "?"}
               </div>
               <div className="leading-tight">
-                <p className="font-medium text-ledger-ink">{user.name}</p>
-                <p className="text-[11px] text-gray-400 capitalize">{user.role}</p>
+                <p className="font-medium text-slate-900">{user.name}</p>
+                <p className="text-[11px] text-slate-400 capitalize">{user.role}</p>
               </div>
-              <Icon name="chevron" className="h-4 w-4 text-gray-400" />
+              <Icon name="chevron" className="h-4 w-4 text-slate-400" />
             </div>
           )}
         </header>
