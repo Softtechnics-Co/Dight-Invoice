@@ -190,7 +190,7 @@ export default function FbrBulkSubmit() {
       const parsed = Array.from(groups.values());
       if (!parsed.length) {
         alert(
-          "Koi valid row nahi mili. Excel mein kam se kam ye columns hone chahiye: Invoice Ref #, Item Description, Seller Name, Buyer Name. \"Download sample\" se format dekh lo."
+          "No valid row found. The Excel file must have at least these columns: Invoice Ref #, Item Description, Seller Name, Buyer Name. Check the format using \"Download sample\"."
         );
         return;
       }
@@ -265,7 +265,7 @@ export default function FbrBulkSubmit() {
   const handleExportPdfs = async () => {
     const submitted = rows.filter((r) => r.status === "submitted");
     if (!submitted.length) {
-      alert("Pehle invoices FBR ko submit karo — sirf submitted invoices export hoti hain.");
+      alert("First submit the invoices to FBR — only submitted invoices can be exported.");
       return;
     }
     setExporting(true);
@@ -327,8 +327,8 @@ export default function FbrBulkSubmit() {
       <div className="mb-6">
         <h1 className="text-xl font-serif text-ledger-ink">FBR Bulk Submit</h1>
         <p className="text-sm text-gray-500 mt-1 max-w-2xl">
-          Excel se ek sath kayi invoices import karo, FBR ko submit karo, phir QR-code wali PDFs nikaalo —
-          isi tarah jaise Smart Invoice Desk jaisi tools kaam karti hain.
+          Import many invoices from Excel at once, submit them to FBR, then download the QR-code PDFs —
+          in the same way as tools like Smart Invoice Desk do.
         </p>
       </div>
 
@@ -387,9 +387,9 @@ export default function FbrBulkSubmit() {
         <div className="border border-dashed border-ledger-line rounded-md p-12 text-center bg-white/40">
           <LedgerGlyph />
           <p className="text-sm text-gray-500 max-w-md mx-auto">
-            Abhi tak koi Excel import nahi hui. "Download sample Excel" se format dekho, apni invoices usi
-            structure mein bharo — ek row ek item hai, same "Invoice Ref #" wali rows apne aap ek invoice
-            mein group ho jaati hain — phir "Import Excel File" karo.
+            No Excel file has been imported yet. Check the format with "Download sample Excel" and fill in your invoices in the same
+            structure: one row is one item, and rows with the same "Invoice Ref #" are grouped into one invoice automatically
+            then click "Import Excel File".
           </p>
         </div>
       ) : (
@@ -465,7 +465,7 @@ export default function FbrBulkSubmit() {
                             )}
                             {r.status === "failed" && <p className="text-ledger-accent2">{r.error}</p>}
                             {r.status === "not_submitted" && (
-                              <p className="text-gray-400">Abhi FBR ko submit nahi hui.</p>
+                              <p className="text-gray-400">Not yet submitted to FBR.</p>
                             )}
                           </div>
                         </div>

@@ -42,15 +42,15 @@ export default function UsersManager() {
     );
 
   const resetPassword = (u) => {
-    const pw = prompt(`${u.email} ka naya password (kam az kam ${MIN_PASSWORD} characters):`);
+    const pw = prompt(`${u.email} new password (at least ${MIN_PASSWORD} characters):`);
     if (!pw) return;
     run(u.id, () =>
       apiFetch(`/api/users/${u.id}/reset-password`, { method: "POST", body: JSON.stringify({ newPassword: pw }) })
-    ).then(() => alert("Password reset ho gaya."));
+    ).then(() => alert("Password has been reset."));
   };
 
   const removeUser = (u) => {
-    if (!confirm(`${u.email} ko delete karna hai?`)) return;
+    if (!confirm(`Delete ${u.email}?`)) return;
     run(u.id, () => apiFetch(`/api/users/${u.id}`, { method: "DELETE" }));
   };
 
@@ -59,10 +59,10 @@ export default function UsersManager() {
       <div className="flex items-center justify-between border-b border-gray-300 pb-3">
         <div>
           <h1 className="text-xl text-ledger-ink">Users</h1>
-          <p className="text-xs text-gray-500 mt-1">Roles, status aur passwords manage karo</p>
+          <p className="text-xs text-gray-500 mt-1">Manage roles, status and passwords</p>
         </div>
         <Link href="/signup" className="text-sm px-3 py-2 rounded bg-ledger-accent text-white hover:opacity-90">
-          + Naya account
+          + New account
         </Link>
       </div>
 
@@ -133,8 +133,8 @@ function ChangeMyPassword() {
   const submit = async (e) => {
     e.preventDefault();
     setMsg("");
-    if (form.newPassword.length < MIN_PASSWORD) return setMsg(`Naya password kam az kam ${MIN_PASSWORD} characters ka ho.`);
-    if (form.newPassword !== form.confirm) return setMsg("Naya password aur confirm match nahi karte.");
+    if (form.newPassword.length < MIN_PASSWORD) return setMsg(`New password must be at least ${MIN_PASSWORD} characters.`);
+    if (form.newPassword !== form.confirm) return setMsg("New password and confirm password do not match.");
     setSaving(true);
     try {
       await apiFetch("/api/users/me/password", {
@@ -142,7 +142,7 @@ function ChangeMyPassword() {
         body: JSON.stringify({ currentPassword: form.currentPassword, newPassword: form.newPassword }),
       });
       setForm({ currentPassword: "", newPassword: "", confirm: "" });
-      setMsg("Password badal gaya.");
+      setMsg("Password changed.");
     } catch (err) {
       setMsg(err.message);
     } finally {
@@ -159,18 +159,18 @@ function ChangeMyPassword() {
           onChange={(e) => setForm({ ...form, currentPassword: e.target.value })} />
       </div>
       <div>
-        <Lbl req>Naya password</Lbl>
+        <Lbl req>New password</Lbl>
         <input type="password" className={inputCls} value={form.newPassword}
           onChange={(e) => setForm({ ...form, newPassword: e.target.value })} />
       </div>
       <div>
-        <Lbl req>Confirm naya password</Lbl>
+        <Lbl req>Confirm new password</Lbl>
         <input type="password" className={inputCls} value={form.confirm}
           onChange={(e) => setForm({ ...form, confirm: e.target.value })} />
       </div>
       {msg && <p className="text-sm text-gray-700">{msg}</p>}
       <button type="submit" disabled={saving} className="text-sm px-4 py-2 rounded bg-ledger-accent text-white disabled:opacity-60">
-        {saving ? "Saving…" : "Password update karo"}
+        {saving ? "Saving…" : "Update password"}
       </button>
     </form>
   );

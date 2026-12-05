@@ -301,14 +301,14 @@ function InvoiceView({ id, onBack, onEdit }) {
   const handleEdit = () => {
     if (
       submitted &&
-      !confirm("Ye invoice FBR ko submit ho chuka hai. Edit karne se FBR ka record change nahi hoga. Continue?")
+      !confirm("This invoice has already been submitted to FBR. Editing it will not change the FBR record. Continue?")
     )
       return;
     onEdit(inv);
   };
 
   const handleDelete = async () => {
-    if (!confirm(`Invoice ${inv.number} delete karna hai?`)) return;
+    if (!confirm(`Delete invoice ${inv.number}?`)) return;
     try {
       await apiFetch(`/api/invoices/${inv._id}`, { method: "DELETE" });
       onBack();
@@ -318,7 +318,7 @@ function InvoiceView({ id, onBack, onEdit }) {
   };
 
   const handleCancel = async () => {
-    const reason = prompt(`Invoice ${inv.number} cancel karni hai? Reason likho (optional):`);
+    const reason = prompt(`Cancel invoice ${inv.number}? Enter a reason (optional):`);
     if (reason === null) return;
     try {
       const res = await apiFetch(`/api/invoices/${inv._id}/cancel`, {
@@ -326,20 +326,20 @@ function InvoiceView({ id, onBack, onEdit }) {
         body: JSON.stringify({ reason }),
       });
       setInv(res);
-      alert("Invoice cancel ho gayi. Stock wapas add ho gaya.");
+      alert("Invoice cancelled. Stock has been added back.");
     } catch (e) {
       alert(e.message);
     }
   };
 
   const handleCreditNote = async () => {
-    if (!confirm(`Invoice ${inv.number} ka poora credit note banana hai? Stock wapas aayega.`)) return;
+    if (!confirm(`Create a full credit note for invoice ${inv.number}? Stock will be returned.`)) return;
     try {
       const cn = await apiFetch(`/api/invoices/${inv._id}/credit-note`, {
         method: "POST",
         body: JSON.stringify({}),
       });
-      alert(`Credit note ${cn.number} ban gaya (draft). Ab uspar "Submit to FBR" dabayein.`);
+      alert(`Credit note ${cn.number} created (draft). Now press "Submit to FBR" on it.`);
     } catch (e) {
       alert(e.message);
     }
@@ -820,10 +820,10 @@ function InvoiceForm({ invoice, onCancel, onSaved }) {
 
   const handleSave = async () => {
     setError("");
-    if (!h.date) return setError("Document Date zaroori hai.");
-    if (!h.customerName.trim()) return setError("Customer Name zaroori hai.");
+    if (!h.date) return setError("Document Date is required.");
+    if (!h.customerName.trim()) return setError("Customer Name is required.");
     const used = rows.filter((r) => r.productName.trim() || r.desc.trim());
-    if (!used.length) return setError("Kam az kam ek item ka Product Name ya Description likho.");
+    if (!used.length) return setError("Enter at least one item's Product Name or Description.");
 
     const registrationType =
       clientExtra.registrationType || (h.ntn.trim() ? "Registered" : "Unregistered");

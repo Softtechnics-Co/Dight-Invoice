@@ -1,9 +1,9 @@
 /** @type {import('next').NextConfig} */
 
-// Backend ka asli URL (Vercel env: NEXT_PUBLIC_API_URL). Browser sirf frontend ke
-// apne domain (/api/...) se baat karta hai, aur Next.js request ko backend tak
-// forward kar deta hai. Is tarah login cookie frontend ke domain pe set hoti hai
-// (first-party), to middleware use dekh pata hai aur cross-site cookie block nahi hoti.
+// The real backend URL (Vercel env: NEXT_PUBLIC_API_URL). The browser only talks to the frontend's
+// own domain (/api/...), and Next.js forwards the request to the backend.
+// This way the login cookie is set on the frontend's domain
+// (first-party), so middleware can read it and cross-site cookie blocking does not apply.
 const BACKEND_URL = (process.env.NEXT_PUBLIC_API_URL || "http://localhost:5000").replace(/\/+$/, "");
 
 const nextConfig = {

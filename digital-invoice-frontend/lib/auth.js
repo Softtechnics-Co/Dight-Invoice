@@ -1,8 +1,8 @@
 import { jwtVerify } from "jose";
 import { cookies } from "next/headers";
 
-// Koi fallback secret nahi. Agar JWT_SECRET set nahi to koi token valid nahi
-// hoga (taake kisi ka forged token accept na ho).
+// No fallback secret. If JWT_SECRET is not set, no token is valid
+// (so that no forged token is accepted).
 const secret = process.env.JWT_SECRET;
 const encodedKey = secret && secret.length >= 32 ? new TextEncoder().encode(secret) : null;
 

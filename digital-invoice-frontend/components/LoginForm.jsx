@@ -49,7 +49,7 @@ export default function LoginForm() {
           required
           autoFocus
           inputMode="numeric"
-          placeholder="NTN (7 digits) ya CNIC (13 digits)"
+          placeholder="NTN (7 digits) or CNIC (13 digits)"
           autoComplete="username"
           className="mt-1 w-full border border-ledger-line bg-white rounded-md px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-ledger-accent/40 focus:border-ledger-accent transition"
           value={form.identifier}

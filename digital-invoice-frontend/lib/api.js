@@ -1,6 +1,6 @@
 // Used by client components (browser fetch calls).
-// Khali string = same-origin: browser "/api/..." call karta hai aur next.config.mjs
-// ka rewrite use backend tak forward karta hai (cookie first-party rehti hai).
+// Empty string = same-origin: the browser calls "/api/..." and next.config.mjs
+// rewrite forwards it to the backend (the cookie stays first-party).
 export const API_URL = "";
 
 // Small wrapper around fetch that always includes the auth cookie and

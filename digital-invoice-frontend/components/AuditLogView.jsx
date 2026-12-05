@@ -25,12 +25,12 @@ export default function AuditLogView() {
       <div className="flex items-center justify-between border-b border-gray-300 pb-3">
         <div>
           <h1 className="text-xl text-ledger-ink">Audit Log</h1>
-          <p className="text-xs text-gray-500 mt-1">Kisne kya badla aur kab (latest pehle)</p>
+          <p className="text-xs text-gray-500 mt-1">Who changed what, and when (latest first)</p>
         </div>
         <select className={`${inputCls} w-48`} value={entity} onChange={(e) => setEntity(e.target.value)}>
           {ENTITIES.map((e) => (
             <option key={e || "all"} value={e}>
-              {e || "Sab"}
+              {e || "All"}
             </option>
           ))}
         </select>
@@ -54,7 +54,7 @@ export default function AuditLogView() {
             <tbody>
               {rows.length === 0 && (
                 <tr>
-                  <td colSpan={5} className="px-4 py-6 text-center text-gray-500">Abhi koi record nahi.</td>
+                  <td colSpan={5} className="px-4 py-6 text-center text-gray-500">No records yet.</td>
                 </tr>
               )}
               {rows.map((r) => (

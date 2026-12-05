@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
 import { jwtVerify } from "jose";
 
-// Koi fallback secret nahi (pehle "dev-secret-change-me" tha — woh forged token accept kar sakta tha)
+// No fallback secret (earlier it was "dev-secret-change-me", which could accept a forged token)
 const secret = process.env.JWT_SECRET;
 const encodedKey = secret && secret.length >= 32 ? new TextEncoder().encode(secret) : null;
 
