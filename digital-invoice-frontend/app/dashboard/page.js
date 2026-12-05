@@ -127,8 +127,8 @@ export default function DashboardPage() {
         <div className="flex flex-col gap-2 md:flex-row md:items-center md:justify-between">
           <h1 className="text-2xl font-bold text-slate-900">Dashboard</h1>
           <div className="text-right">
-            <p className="font-mono text-xl font-semibold tabular-nums text-slate-900">{timeText(now)}</p>
-            <p className="flex items-center justify-end gap-2 text-xs text-slate-500">
+            <p className="font-mono text-xl font-extrabold tabular-nums text-slate-900">{timeText(now)}</p>
+            <p className="flex items-center justify-end gap-2 text-xs font-bold text-slate-700">
               <span className="h-2 w-2 animate-pulse rounded-full bg-emerald-500" />
               {dateText(now)} · PKT
             </p>
@@ -175,14 +175,14 @@ export default function DashboardPage() {
             <div className="mb-4 flex items-center justify-between">
               <div className="flex items-center gap-2">
                 <Icon name="chart" className="h-5 w-5 text-emerald-600" />
-                <h2 className="font-semibold text-slate-900">Reports</h2>
+                <h2 className="text-lg font-extrabold text-slate-900">Reports</h2>
               </div>
-              <Link href="/reports" className="text-sm font-medium text-indigo-600 hover:underline">View All →</Link>
+              <Link href="/reports" className="text-sm font-bold text-indigo-600 hover:underline">View All →</Link>
             </div>
             <ul className="divide-y divide-slate-100">
               {REPORTS.map((r) => (
                 <li key={r.label}>
-                  <Link href={r.href} className="flex items-center justify-between py-3.5 text-sm font-medium text-slate-700 hover:text-indigo-600">
+                  <Link href={r.href} className="flex items-center justify-between py-3.5 text-sm font-bold text-slate-800 hover:text-indigo-600">
                     <span className="flex items-center gap-3">
                       <Icon name={r.icon} className={`h-4 w-4 ${r.color}`} />
                       {r.label}
