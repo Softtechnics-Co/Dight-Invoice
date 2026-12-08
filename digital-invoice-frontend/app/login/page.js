@@ -11,8 +11,8 @@ export default function LoginPage() {
           backgroundSize: "28px 28px",
         }} />
         <div className="relative">
-          <p className="text-xs tracking-widest font-mono uppercase text-white/80">digital invoice</p>
-          <h1 className="text-3xl font-serif mt-2">Soft Technix ERP</h1>
+          <p className="text-xs tracking-widest font-mono uppercase text-white/80">Digital Invoicing Software</p>
+          {/* <h1 className="text-3xl font-serif mt-2">Soft Technix ERP</h1> */}
         </div>
         <div className="relative space-y-6">
           <h2 className="text-2xl font-serif leading-snug max-w-sm">
@@ -32,7 +32,7 @@ export default function LoginPage() {
         <div className="w-full max-w-sm">
           <p className="lg:hidden text-xs tracking-wide text-ledger-accent font-mono text-center">digital invoice</p>
           <h1 className="text-2xl font-serif text-center mt-1 mb-1 text-ledger-ink">Welcome back</h1>
-          <p className="text-sm text-gray-500 text-center mb-6">AKBANI TEXTILE TRADING CO.</p>
+          <p className="text-sm text-gray-500 text-center mb-6 font-bold">AKBANI TEXTILE TRADING CO.</p>
           <Suspense fallback={null}>
             <LoginForm />
           </Suspense>
