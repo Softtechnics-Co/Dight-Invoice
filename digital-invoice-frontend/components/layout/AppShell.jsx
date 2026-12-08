@@ -17,6 +17,7 @@ const ICON_PATHS = {
   search: "M21 21l-4.35-4.35M11 19a8 8 0 110-16 8 8 0 010 16z",
   bell: "M18 8a6 6 0 00-12 0c0 7-3 9-3 9h18s-3-2-3-9M13.73 21a2 2 0 01-3.46 0",
   chevron: "M6 9l6 6 6-6",
+  menu: "M4 6h16M4 12h16M4 18h16",
   doc: "M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z",
 };
 
@@ -103,6 +104,7 @@ export default function AppShell({ children }) {
   const [openGroups, setOpenGroups] = useState({});
   const [notifOpen, setNotifOpen] = useState(false);
   const [unread, setUnread] = useState(true);
+  const [sidebarOpen, setSidebarOpen] = useState(false);
 
   useEffect(() => {
     apiFetch("/api/auth/me")
@@ -118,13 +120,14 @@ export default function AppShell({ children }) {
       }
     });
     setOpenGroups((prev) => ({ ...prev, ...next }));
+    setSidebarOpen(false);
   }, [pathname]);
 
   const flatItems = useMemo(() => flatten(NAV), []);
   const searchResults = useMemo(() => {
     if (!search.trim()) return [];
     const q = search.toLowerCase();
-    return flatItems.filter((i) => i.label.toLowerCase().includes(q));
+    return flatItems.filter((i) => i.label.toLowerCase().includes(q)).slice(0, 8);
   }, [search, flatItems]);
 
   const handleLogout = async () => {
@@ -142,8 +145,17 @@ export default function AppShell({ children }) {
 
   return (
     <div className="min-h-screen flex bg-[#F5F7FB] font-sans">
+      {/* Mobile overlay */}
+      {sidebarOpen && (
+        <div className="fixed inset-0 z-30 bg-slate-900/30 lg:hidden" onClick={() => setSidebarOpen(false)} />
+      )}
+
       {/* Sidebar */}
-      <aside className="w-64 shrink-0 bg-white border-r border-slate-200 flex flex-col no-print sticky top-0 h-screen">
+      <aside
+        className={`${
+          sidebarOpen ? "flex" : "hidden"
+        } lg:flex w-64 shrink-0 bg-white border-r border-slate-200 flex-col no-print fixed lg:sticky top-0 left-0 z-40 h-screen`}
+      >
         <div className="px-5 py-5 flex items-center gap-3">
           <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-indigo-500 to-blue-600 flex items-center justify-center text-white shrink-0 shadow-[0_4px_14px_rgba(79,70,229,0.35)]">
             <Icon name="doc" className="h-5 w-5" />
@@ -152,36 +164,6 @@ export default function AppShell({ children }) {
             <p className="text-[15px] font-semibold text-slate-900">Digital Invoicing</p>
             <p className="text-xs text-slate-500">Software</p>
           </div>
-        </div>
-
-        {/* Search */}
-        <div className="px-4 pb-3 relative">
-          <div className="relative">
-            <span className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400">
-              <Icon name="search" className="h-4 w-4" />
-            </span>
-            <input
-              value={search}
-              onChange={(e) => setSearch(e.target.value)}
-              placeholder="Search menu..."
-              className="w-full text-sm border border-slate-200 rounded-lg pl-9 pr-3 py-2 bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500/25 focus:border-indigo-400 transition"
-            />
-          </div>
-          {searchResults.length > 0 && (
-            <div className="absolute left-4 right-4 mt-1 bg-white border border-slate-200 rounded-lg shadow-lg z-20 overflow-hidden">
-              {searchResults.map((r) => (
-                <Link
-                  key={r.href}
-                  href={r.href}
-                  onClick={() => setSearch("")}
-                  className="block px-3 py-2 text-sm hover:bg-indigo-50"
-                >
-                  {r.parent ? `${r.parent} → ` : ""}
-                  {r.label}
-                </Link>
-              ))}
-            </div>
-          )}
         </div>
 
         <nav className="flex-1 overflow-y-auto px-3 pb-3 text-sm">
@@ -261,46 +243,82 @@ export default function AppShell({ children }) {
       {/* Main column */}
       <div className="flex-1 flex flex-col min-w-0">
         {/* Topbar */}
-        <header className="h-16 bg-white/80 backdrop-blur border-b border-slate-200 flex items-center justify-end gap-5 px-6 no-print sticky top-0 z-10">
-          <div className="relative">
-            <button
-              onClick={toggleNotif}
-              className="relative w-10 h-10 rounded-full flex items-center justify-center text-slate-500 hover:bg-indigo-50 hover:text-indigo-600 transition"
-              title="Notifications"
-              aria-label="Notifications"
-            >
-              <Icon name="bell" className="h-5 w-5" />
-              {unread && <span className="absolute top-2 right-2.5 h-2 w-2 rounded-full bg-rose-500 ring-2 ring-white" />}
-            </button>
+        <header className="h-16 bg-white/85 backdrop-blur border-b border-slate-200 flex items-center gap-4 px-4 md:px-6 no-print sticky top-0 z-20">
+          <button
+            onClick={() => setSidebarOpen((v) => !v)}
+            className="lg:hidden w-10 h-10 rounded-lg flex items-center justify-center text-slate-600 hover:bg-slate-100 transition"
+            aria-label="Menu"
+          >
+            <Icon name="menu" className="h-5 w-5" />
+          </button>
 
-            {notifOpen && user && (
-              <div className="absolute right-0 mt-2 w-64 bg-white border border-slate-200 rounded-lg shadow-lg z-20 text-sm p-4">
-                <p className="font-medium text-slate-900">Login successful</p>
-                <p className="text-slate-500 mt-1">{user.name}</p>
-                <p className="text-slate-500">{user.email}</p>
-                <p className="text-slate-500 capitalize">Role: {user.role}</p>
-                {loginTime && <p className="text-slate-400 mt-2 text-xs">Signed in: {loginTime}</p>}
+          {/* Search */}
+          <div className="relative flex-1 max-w-md">
+            <span className="absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400">
+              <Icon name="search" className="h-4 w-4" />
+            </span>
+            <input
+              value={search}
+              onChange={(e) => setSearch(e.target.value)}
+              placeholder="Search..."
+              className="w-full text-sm bg-slate-100/80 border border-transparent rounded-full pl-10 pr-4 py-2 focus:outline-none focus:bg-white focus:ring-2 focus:ring-indigo-500/25 focus:border-indigo-400 transition"
+            />
+            {searchResults.length > 0 && (
+              <div className="absolute left-0 right-0 mt-2 bg-white border border-slate-200 rounded-xl shadow-lg z-30 overflow-hidden">
+                {searchResults.map((r) => (
+                  <Link
+                    key={r.href}
+                    href={r.href}
+                    onClick={() => setSearch("")}
+                    className="block px-4 py-2.5 text-sm text-slate-700 hover:bg-indigo-50 hover:text-indigo-600"
+                  >
+                    {r.parent ? `${r.parent} → ` : ""}
+                    {r.label}
+                  </Link>
+                ))}
               </div>
             )}
           </div>
 
-          <span className="h-8 w-px bg-slate-200" />
+          <div className="ml-auto flex items-center gap-4">
+            <div className="relative">
+              <button
+                onClick={toggleNotif}
+                className="relative w-10 h-10 rounded-full flex items-center justify-center text-slate-500 hover:bg-indigo-50 hover:text-indigo-600 transition"
+                title="Notifications"
+                aria-label="Notifications"
+              >
+                <Icon name="bell" className="h-5 w-5" />
+                {unread && <span className="absolute top-2 right-2.5 h-2 w-2 rounded-full bg-rose-500 ring-2 ring-white" />}
+              </button>
 
-          {user && (
-            <div className="flex items-center gap-3 text-sm">
-              <div className="w-9 h-9 rounded-full bg-gradient-to-br from-indigo-500 to-blue-600 text-white flex items-center justify-center text-sm font-semibold shadow-[0_2px_8px_rgba(79,70,229,0.35)]">
-                {user.name?.[0]?.toUpperCase() || "?"}
-              </div>
-              <div className="leading-tight">
-                <p className="font-medium text-slate-900">{user.name}</p>
-                <p className="text-[11px] text-slate-400 capitalize">{user.role}</p>
-              </div>
-              <Icon name="chevron" className="h-4 w-4 text-slate-400" />
+              {notifOpen && user && (
+                <div className="absolute right-0 mt-2 w-64 bg-white border border-slate-200 rounded-xl shadow-lg z-30 text-sm p-4">
+                  <p className="font-medium text-slate-900">Login successful</p>
+                  <p className="text-slate-500 mt-1">{user.name}</p>
+                  <p className="text-slate-500">{user.email}</p>
+                  <p className="text-slate-500 capitalize">Role: {user.role}</p>
+                  {loginTime && <p className="text-slate-400 mt-2 text-xs">Signed in: {loginTime}</p>}
+                </div>
+              )}
             </div>
-          )}
+
+            {user && (
+              <div className="flex items-center gap-3 text-sm">
+                <div className="w-9 h-9 rounded-full bg-gradient-to-br from-indigo-500 to-blue-600 text-white flex items-center justify-center text-sm font-semibold shadow-[0_2px_8px_rgba(79,70,229,0.35)]">
+                  {user.name?.[0]?.toUpperCase() || "?"}
+                </div>
+                <div className="hidden sm:block leading-tight">
+                  <p className="font-medium text-slate-900">{user.name}</p>
+                  <p className="text-[11px] text-slate-400 capitalize">{user.role}</p>
+                </div>
+                <Icon name="chevron" className="h-4 w-4 text-slate-400" />
+              </div>
+            )}
+          </div>
         </header>
 
-        <main className="flex-1 p-6 overflow-x-hidden">{children}</main>
+        <main className="flex-1 p-4 md:p-6 overflow-x-hidden">{children}</main>
       </div>
     </div>
   );
