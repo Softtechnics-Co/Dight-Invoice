@@ -54,7 +54,7 @@ const PATHS = {
   percent: "M19 5L5 19M6.5 6.5a1.5 1.5 0 100 3 1.5 1.5 0 000-3zm11 8a1.5 1.5 0 100 3 1.5 1.5 0 000-3z",
   chevron: "M9 5l7 7-7 7",
   bolt: "M13 2L3 14h9l-1 8 10-12h-9l1-8z",
-  wallet: "M3 7a2 2 0 012-2h13a1 1 0 011 1v3M3 7v10a2 2 0 002 2h14a1 1 0 001-1v-3M3 7h16m1 4h-4a2 2 0 000 4h4v-4z",
+  arrow: "M5 12h14m-6-6l6 6-6 6",
 };
 
 function Icon({ name, className = "h-5 w-5" }) {
@@ -62,6 +62,54 @@ function Icon({ name, className = "h-5 w-5" }) {
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" className={className} aria-hidden="true">
       <path d={PATHS[name]} />
     </svg>
+  );
+}
+
+function BannerIllustration() {
+  return (
+    <svg viewBox="0 0 220 160" className="h-36 w-auto drop-shadow-[0_10px_20px_rgba(0,0,0,0.25)]" aria-hidden="true">
+      <rect x="18" y="66" width="112" height="70" rx="8" fill="#1e3a8a" opacity="0.55" />
+      <rect x="26" y="74" width="96" height="52" rx="5" fill="#3b82f6" opacity="0.55" />
+      <rect x="108" y="10" width="84" height="108" rx="8" fill="#ffffff" />
+      <rect x="108" y="10" width="84" height="24" rx="8" fill="#2563eb" />
+      <rect x="108" y="26" width="84" height="8" fill="#2563eb" />
+      <text x="120" y="27" fontSize="10" fontWeight="700" fill="#ffffff" letterSpacing="1">INVOICE</text>
+      <rect x="120" y="46" width="60" height="5" rx="2" fill="#cbd5e1" />
+      <rect x="120" y="58" width="48" height="5" rx="2" fill="#e2e8f0" />
+      <rect x="120" y="70" width="56" height="5" rx="2" fill="#e2e8f0" />
+      <rect x="120" y="82" width="40" height="5" rx="2" fill="#e2e8f0" />
+      <rect x="120" y="98" width="60" height="7" rx="2" fill="#2563eb" />
+      <circle cx="186" cy="118" r="19" fill="#22c55e" stroke="#ffffff" strokeWidth="3" />
+      <path d="M177 118l6 6 12-12" fill="none" stroke="#ffffff" strokeWidth="3.2" strokeLinecap="round" strokeLinejoin="round" />
+    </svg>
+  );
+}
+
+function Banner() {
+  return (
+    <section className="relative overflow-hidden rounded-2xl bg-gradient-to-r from-blue-600 via-blue-600 to-indigo-700 p-6 md:p-8 text-white shadow-[0_12px_32px_rgba(37,99,235,0.28)]">
+      <div className="absolute -top-16 -left-10 h-48 w-48 rounded-full bg-white/10 blur-2xl" />
+      <div className="absolute -bottom-20 right-24 h-56 w-56 rounded-full bg-indigo-400/20 blur-2xl" />
+
+      <div className="relative grid grid-cols-1 items-center gap-6 md:grid-cols-[1fr_auto]">
+        <div className="space-y-4">
+          <div>
+            <h2 className="text-2xl font-semibold md:text-3xl">Digital Invoicing Software</h2>
+            <p className="mt-1.5 text-sm text-white/85 md:text-base">Invoice • Track • Grow</p>
+          </div>
+          <Link
+            href="/sale/digital-invoicing"
+            className="inline-flex items-center gap-2 rounded-full bg-white px-5 py-2.5 text-sm font-semibold text-blue-700 shadow-[0_4px_14px_rgba(0,0,0,0.15)] transition hover:-translate-y-0.5 hover:shadow-lg"
+          >
+            Create Invoice
+            <Icon name="arrow" className="h-4 w-4" />
+          </Link>
+        </div>
+        <div className="hidden justify-end md:flex">
+          <BannerIllustration />
+        </div>
+      </div>
+    </section>
   );
 }
 
@@ -123,12 +171,14 @@ export default function DashboardPage() {
   return (
     <AppShell>
       <div className="space-y-6">
-        {/* Header */}
+        <Banner />
+
+        {/* Header row: title + live clock */}
         <div className="flex flex-col gap-2 md:flex-row md:items-center md:justify-between">
           <h1 className="text-2xl font-bold text-slate-900">Dashboard</h1>
           <div className="text-right">
-            <p className="font-mono text-xl font-extrabold tabular-nums text-slate-900">{timeText(now)}</p>
-            <p className="flex items-center justify-end gap-2 text-xs font-bold text-slate-700">
+            <p className="font-mono text-xl font-semibold tabular-nums text-slate-900">{timeText(now)}</p>
+            <p className="flex items-center justify-end gap-2 text-xs text-slate-500">
               <span className="h-2 w-2 animate-pulse rounded-full bg-emerald-500" />
               {dateText(now)} · PKT
             </p>
@@ -137,7 +187,7 @@ export default function DashboardPage() {
 
         {error && (
           <div className="rounded-xl border border-rose-200 bg-rose-50 px-4 py-3 text-sm text-rose-700">
-            Could not load the dashboard: {error}
+            Dashboard load nahi ho saka: {error}
           </div>
         )}
 
@@ -153,7 +203,7 @@ export default function DashboardPage() {
           <div className="rounded-2xl border border-slate-200/70 bg-white p-5 shadow-[0_1px_2px_rgba(15,23,42,0.04)]">
             <div className="mb-4 flex items-center gap-2">
               <Icon name="bolt" className="h-5 w-5 text-amber-500" />
-              <h2 className="text-lg font-extrabold text-slate-900">Quick Access</h2>
+              <h2 className="font-semibold text-slate-900">Quick Access</h2>
             </div>
             <div className="grid grid-cols-2 gap-3">
               {QUICK_ACCESS.map((q) => (
@@ -165,7 +215,7 @@ export default function DashboardPage() {
                   <div className={`flex h-12 w-12 items-center justify-center rounded-xl ${q.chip}`}>
                     <Icon name={q.icon} />
                   </div>
-                  <span className="text-sm font-bold text-slate-800">{q.label}</span>
+                  <span className="text-sm font-medium text-slate-700">{q.label}</span>
                 </Link>
               ))}
             </div>
@@ -175,14 +225,14 @@ export default function DashboardPage() {
             <div className="mb-4 flex items-center justify-between">
               <div className="flex items-center gap-2">
                 <Icon name="chart" className="h-5 w-5 text-emerald-600" />
-                <h2 className="text-lg font-extrabold text-slate-900">Reports</h2>
+                <h2 className="font-semibold text-slate-900">Reports</h2>
               </div>
-              <Link href="/reports" className="text-sm font-bold text-indigo-600 hover:underline">View All →</Link>
+              <Link href="/reports" className="text-sm font-medium text-indigo-600 hover:underline">View All →</Link>
             </div>
             <ul className="divide-y divide-slate-100">
               {REPORTS.map((r) => (
                 <li key={r.label}>
-                  <Link href={r.href} className="flex items-center justify-between py-3.5 text-sm font-bold text-slate-800 hover:text-indigo-600">
+                  <Link href={r.href} className="flex items-center justify-between py-3.5 text-sm font-medium text-slate-700 hover:text-indigo-600">
                     <span className="flex items-center gap-3">
                       <Icon name={r.icon} className={`h-4 w-4 ${r.color}`} />
                       {r.label}
