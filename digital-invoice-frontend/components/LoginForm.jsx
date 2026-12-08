@@ -66,7 +66,7 @@ export default function LoginForm() {
           type="password"
           required
           autoComplete="current-password"
-          placeholder="Apna password daalein"
+          placeholder="Enter your password"
           className={inputCls}
           value={form.password}
           onChange={(e) => setForm({ ...form, password: e.target.value })}
