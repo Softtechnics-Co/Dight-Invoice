@@ -37,50 +37,53 @@ export default function LoginForm() {
     }
   };
 
+  const inputCls =
+    "mt-1.5 w-full border border-slate-200 bg-white rounded-lg px-3.5 py-2.5 text-sm text-slate-900 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-indigo-500/25 focus:border-indigo-500 transition";
+
   return (
     <form
       onSubmit={handleSubmit}
-      className="space-y-4 bg-white border border-ledger-line p-7 rounded-lg shadow-[0_8px_30px_rgba(124,58,237,0.08)]"
+      className="space-y-5 bg-white border border-slate-200/70 p-7 rounded-2xl shadow-[0_10px_40px_rgba(37,99,235,0.10)]"
     >
       <label className="block">
-        <span className="text-xs font-medium text-gray-500">NTN / CNIC</span>
+        <span className="text-xs font-semibold text-slate-600">NTN / CNIC</span>
         <input
           type="text"
           required
           autoFocus
           inputMode="numeric"
-          placeholder="NTN (7 digits) or CNIC (13 digits)"
+          placeholder="NTN (7 digits) ya CNIC (13 digits)"
           autoComplete="username"
-          className="mt-1 w-full border border-ledger-line bg-white rounded-md px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-ledger-accent/40 focus:border-ledger-accent transition"
+          className={inputCls}
           value={form.identifier}
           onChange={(e) => setForm({ ...form, identifier: e.target.value })}
         />
       </label>
+
       <label className="block">
-        <span className="text-xs font-medium text-gray-500">Password</span>
+        <span className="text-xs font-semibold text-slate-600">Password</span>
         <input
           type="password"
           required
           autoComplete="current-password"
-          className="mt-1 w-full border border-ledger-line bg-white rounded-md px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-ledger-accent/40 focus:border-ledger-accent transition"
+          placeholder="Apna password daalein"
+          className={inputCls}
           value={form.password}
           onChange={(e) => setForm({ ...form, password: e.target.value })}
         />
       </label>
 
       {error && (
-        <p className="text-xs text-ledger-accent2 bg-ledger-accent2/10 rounded-md px-3 py-2">{error}</p>
+        <p className="text-xs font-medium text-rose-700 bg-rose-50 border border-rose-200 rounded-lg px-3 py-2">{error}</p>
       )}
 
       <button
         type="submit"
         disabled={loading}
-        className="w-full bg-ledger-hero text-white py-2.5 rounded-md text-sm font-medium hover:opacity-90 transition disabled:opacity-60 shadow-[0_4px_14px_rgba(124,58,237,0.35)]"
+        className="w-full bg-gradient-to-r from-indigo-500 to-blue-600 text-white py-2.5 rounded-lg text-sm font-semibold hover:opacity-95 active:scale-[0.99] transition disabled:opacity-60 shadow-[0_6px_18px_rgba(37,99,235,0.35)]"
       >
         {loading ? "Logging in…" : "Log in"}
       </button>
-
-      
     </form>
   );
 }
