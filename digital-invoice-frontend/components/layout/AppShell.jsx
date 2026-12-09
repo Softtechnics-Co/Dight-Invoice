@@ -280,7 +280,7 @@ export default function AppShell({ children }) {
             )}
           </div>
 
-          <div className="shrink-0 flex items-center gap-3 md:gap-4">
+          <div className="ml-auto shrink-0 flex items-center gap-3 md:gap-4">
             <div className="relative">
               <button
                 onClick={toggleNotif}
