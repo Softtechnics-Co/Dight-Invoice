@@ -202,7 +202,7 @@ function InvoiceList({ onNew, onOpen }) {
         <table className="w-full text-sm">
           <thead>
             <tr className="text-left text-xs text-gray-500 border-b border-ledger-line">
-              <th className="px-4 py-3 font-medium">Document No.</th>
+              <th className="px-4 py-3 font-medium">Invoice No.</th>
               <th className="px-4 py-3 font-medium">Date</th>
               <th className="px-4 py-3 font-medium">Customer</th>
               <th className="px-4 py-3 font-medium">Sale Tax Type</th>
@@ -606,29 +606,29 @@ function InvoiceView({ id, onBack, onEdit }) {
 // [label, width in px] for the items grid, in reference order.
 const COLS = [
   ["Product Code", 150],
-  ["Product Name", 150],
-  ["HS Code", 100],
+  ["Product Description", 150],
+  ["HSCode Description", 100],
   ["Description", 160],
   ["Ware House", 130],
   ["Stock Available", 80],
-  ["Quantity", 80],
-  ["Unit", 140],
+  ["Quantity / Electricity Units", 110],
+  ["UoM", 140],
   ["Rate", 90],
-  ["Amount", 100],
-  ["Fixed Notified Value or Retail Price", 120],
-  ["Sale Tax Type", 210],
-  ["SRO Schedule No", 110],
-  ["SRO Item Serial No", 110],
+  ["Value of Sales Excl. ST", 110],
+  ["Fixed / Notified value or Retail Price", 120],
+  ["Sale Type", 210],
+  ["SRO / Schedule No.", 110],
+  ["Item Sr. No.", 110],
   ["Discount Percent", 80],
   ["Discount Amount", 100],
   ["Gross Amount", 100],
   ["Sale Tax Rate", 80],
-  ["Tax Amount", 100],
-  ["Sales Tax Withheld At Source", 120],
+  ["Sales Tax", 100],
+  ["ST withheld at Source", 120],
   ["Extra Tax", 90],
   ["Fed Payable", 90],
   ["Further Tax Percent", 90],
-  ["Further Tax Amount", 100],
+  ["Further Tax", 100],
   ["Net Amount", 110],
 ];
 const ADD_COL = 40;
@@ -690,6 +690,7 @@ function InvoiceForm({ invoice, onCancel, onSaved }) {
     ntn: cl.ntn || "",
     cnic: cl.cnic || "",
     province: cl.province || "",
+    invoiceType: invoice?.invoiceType || "Sale Invoice",
     saleTaxType: invoice?.saleTaxType || DEFAULT_SALE_TAX_TYPE,
     remarks: invoice?.remarks || "",
   });
@@ -820,10 +821,7 @@ function InvoiceForm({ invoice, onCancel, onSaved }) {
 
   const handleSave = async () => {
     setError("");
-    if (!h.date) return setError("Document Date is required.");
-    if (!h.customerName.trim()) return setError("Customer Name is required.");
     const used = rows.filter((r) => r.productName.trim() || r.desc.trim());
-    if (!used.length) return setError("Enter at least one item's Product Name or Description.");
 
     const registrationType =
       clientExtra.registrationType || (h.ntn.trim() ? "Registered" : "Unregistered");
@@ -834,6 +832,7 @@ function InvoiceForm({ invoice, onCancel, onSaved }) {
       poNo1: h.poNo,
       saleTaxType: h.saleTaxType,
       remarks: h.remarks,
+      invoiceType: h.invoiceType,
       business,
       client: {
         name: h.customerName.trim(),
@@ -921,14 +920,21 @@ function InvoiceForm({ invoice, onCancel, onSaved }) {
       )}
 
       {/* Row 1 */}
-      <div className="grid grid-cols-1 md:grid-cols-4 gap-x-6 gap-y-3 mb-3">
+      <div className="grid grid-cols-1 md:grid-cols-5 gap-x-6 gap-y-3 mb-3">
         <label>
-          <Lbl>Document No.</Lbl>
+          <Lbl>Invoice No.</Lbl>
           <input className={`${inputCls} bg-gray-100 text-gray-500`} value={editing ? invoice.number : "Auto"} disabled readOnly />
         </label>
         <label>
-          <Lbl req>Document Date</Lbl>
+          <Lbl>Invoice Date</Lbl>
           <input type="date" className={inputCls} value={h.date} onChange={(e) => setHead("date", e.target.value)} />
+        </label>
+        <label>
+          <Lbl>Invoice Type</Lbl>
+          <select className={inputCls} value={h.invoiceType} onChange={(e) => setHead("invoiceType", e.target.value)}>
+            <option value="Sale Invoice">Sale Invoice</option>
+            <option value="Debit Note">Debit Note</option>
+          </select>
         </label>
         <label>
           <Lbl>Manual Ref. No.</Lbl>
@@ -941,7 +947,7 @@ function InvoiceForm({ invoice, onCancel, onSaved }) {
       </div>
 
       {/* Row 2 */}
-      <div className="grid grid-cols-1 md:grid-cols-5 gap-x-6 gap-y-3 mb-3">
+      <div className="grid grid-cols-1 md:grid-cols-6 gap-x-6 gap-y-3 mb-3">
         <label>
           <Lbl>Customer</Lbl>
           <select className={inputCls} value={h.customerId} onChange={handleCustomer}>
@@ -954,7 +960,7 @@ function InvoiceForm({ invoice, onCancel, onSaved }) {
           </select>
         </label>
         <label>
-          <Lbl>Customer Name</Lbl>
+          <Lbl>Buyer Name</Lbl>
           <input className={inputCls} value={h.customerName} onChange={(e) => setHead("customerName", e.target.value)} />
         </label>
         <label>
@@ -962,7 +968,7 @@ function InvoiceForm({ invoice, onCancel, onSaved }) {
           <input className={inputCls} value={h.mobile} onChange={(e) => setHead("mobile", e.target.value)} />
         </label>
         <label>
-          <Lbl>NTN</Lbl>
+          <Lbl>Buyer Registration No.</Lbl>
           <input className={inputCls} value={h.ntn} onChange={(e) => setHead("ntn", e.target.value)} />
         </label>
         <label>
@@ -974,12 +980,41 @@ function InvoiceForm({ invoice, onCancel, onSaved }) {
             onChange={(e) => setHead("cnic", e.target.value)}
           />
         </label>
+        <label>
+          <Lbl>Buyer Type</Lbl>
+          <select
+            className={inputCls}
+            value={clientExtra.registrationType || "Unregistered"}
+            onChange={(e) => setClientExtra((p) => ({ ...p, registrationType: e.target.value }))}
+          >
+            <option value="Unregistered">Unregistered</option>
+            <option value="Registered">Registered</option>
+          </select>
+        </label>
       </div>
 
       {/* Row 3 */}
-      <div className="grid grid-cols-1 md:grid-cols-2 gap-x-6 gap-y-3 mb-3">
+      <div className="grid grid-cols-1 md:grid-cols-3 gap-x-6 gap-y-3 mb-3">
         <label>
-          <Lbl>Province</Lbl>
+          <Lbl>Sale Origination Province of Supplier</Lbl>
+          <select
+            className={inputCls}
+            value={business.province || ""}
+            onChange={(e) => setBusiness((b) => ({ ...b, province: e.target.value }))}
+          >
+            <option value=""></option>
+            {(business.province && !PK_PROVINCES.includes(business.province)
+              ? [business.province, ...PK_PROVINCES]
+              : PK_PROVINCES
+            ).map((p) => (
+              <option key={p} value={p}>
+                {p}
+              </option>
+            ))}
+          </select>
+        </label>
+        <label>
+          <Lbl>Destination of Supply</Lbl>
           <select className={inputCls} value={h.province} onChange={(e) => setHead("province", e.target.value)}>
             <option value=""></option>
             {(h.province && !PK_PROVINCES.includes(h.province) ? [h.province, ...PK_PROVINCES] : PK_PROVINCES).map((p) => (
@@ -990,7 +1025,7 @@ function InvoiceForm({ invoice, onCancel, onSaved }) {
           </select>
         </label>
         <label>
-          <Lbl>Sale Tax Type</Lbl>
+          <Lbl>Sale Type</Lbl>
           <select className={inputCls} value={h.saleTaxType} onChange={(e) => handleHeaderSaleTax(e.target.value)}>
             {SALE_TAX_TYPES.map((t) => (
               <option key={t} value={t}>
@@ -1179,7 +1214,7 @@ function InvoiceForm({ invoice, onCancel, onSaved }) {
           <div className={roBoxCls}>{fix2(totals.qty)}</div>
         </div>
         <div>
-          <Lbl>Item Amount</Lbl>
+          <Lbl>Value of Sales Excl. ST</Lbl>
           <div className={roBoxCls}>{fix2(totals.amount)}</div>
         </div>
         <div>
@@ -1187,12 +1222,12 @@ function InvoiceForm({ invoice, onCancel, onSaved }) {
           <div className={roBoxCls}>{fix2(totals.discount)}</div>
         </div>
         <div>
-          <Lbl>Item Tax</Lbl>
+          <Lbl>Sales Tax</Lbl>
           <div className={roBoxCls}>{fix2(totals.tax)}</div>
         </div>
 
         <div>
-          <Lbl>Sales Tax Withheld At Source</Lbl>
+          <Lbl>ST withheld at Source</Lbl>
           <div className={roBoxCls}>{fix2(totals.wht)}</div>
         </div>
         <div>
@@ -1209,7 +1244,7 @@ function InvoiceForm({ invoice, onCancel, onSaved }) {
         </div>
 
         <div>
-          <Lbl>Item Total</Lbl>
+          <Lbl>Total Value of Sales</Lbl>
           <div className={roBoxCls}>{fix2(totals.itemTotal)}</div>
         </div>
         <label>
