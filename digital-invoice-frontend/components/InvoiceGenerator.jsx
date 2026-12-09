@@ -919,66 +919,24 @@ function InvoiceForm({ invoice, onCancel, onSaved }) {
         <div className="mb-4 border border-rose-200 bg-rose-50 text-rose-700 rounded-md px-3 py-2 text-sm">{error}</div>
       )}
 
-      {/* Row 1 */}
-      <div className="grid grid-cols-1 md:grid-cols-5 gap-x-6 gap-y-3 mb-3">
+      {/* Row 1 (FBR order) */}
+      <div className="grid grid-cols-1 md:grid-cols-3 gap-x-6 gap-y-3 mb-3">
         <label>
-          <Lbl>Invoice No.</Lbl>
-          <input className={`${inputCls} bg-gray-100 text-gray-500`} value={editing ? invoice.number : "Auto"} disabled readOnly />
-        </label>
-        <label>
-          <Lbl>Invoice Date</Lbl>
-          <input type="date" className={inputCls} value={h.date} onChange={(e) => setHead("date", e.target.value)} />
-        </label>
-        <label>
-          <Lbl>Invoice Type</Lbl>
-          <select className={inputCls} value={h.invoiceType} onChange={(e) => setHead("invoiceType", e.target.value)}>
-            <option value="Sale Invoice">Sale Invoice</option>
-            <option value="Debit Note">Debit Note</option>
-          </select>
-        </label>
-        <label>
-          <Lbl>Manual Ref. No.</Lbl>
-          <input className={inputCls} value={h.manualRefNo} onChange={(e) => setHead("manualRefNo", e.target.value)} />
-        </label>
-        <label>
-          <Lbl>Po No</Lbl>
-          <input className={inputCls} value={h.poNo} onChange={(e) => setHead("poNo", e.target.value)} />
-        </label>
-      </div>
-
-      {/* Row 2 */}
-      <div className="grid grid-cols-1 md:grid-cols-6 gap-x-6 gap-y-3 mb-3">
-        <label>
-          <Lbl>Customer</Lbl>
-          <select className={inputCls} value={h.customerId} onChange={handleCustomer}>
-            <option value=""></option>
-            {customers.map((c) => (
-              <option key={c._id} value={c._id}>
-                {c.name}
-              </option>
-            ))}
-          </select>
+          <Lbl>Buyer Registration No.</Lbl>
+          <input
+            className={inputCls}
+            placeholder="NTN (7 digits) or CNIC (13 digits)"
+            value={h.ntn || h.cnic}
+            onChange={(e) => {
+              const v = e.target.value.replace(/[^0-9-]/g, "");
+              const isCnic = v.replace(/-/g, "").length > 7;
+              setH((p) => ({ ...p, ntn: isCnic ? "" : v, cnic: isCnic ? v : "" }));
+            }}
+          />
         </label>
         <label>
           <Lbl>Buyer Name</Lbl>
           <input className={inputCls} value={h.customerName} onChange={(e) => setHead("customerName", e.target.value)} />
-        </label>
-        <label>
-          <Lbl>Mobile No.</Lbl>
-          <input className={inputCls} value={h.mobile} onChange={(e) => setHead("mobile", e.target.value)} />
-        </label>
-        <label>
-          <Lbl>Buyer Registration No.</Lbl>
-          <input className={inputCls} value={h.ntn} onChange={(e) => setHead("ntn", e.target.value)} />
-        </label>
-        <label>
-          <Lbl>CNIC</Lbl>
-          <input
-            className={inputCls}
-            placeholder="0000000000000"
-            value={h.cnic}
-            onChange={(e) => setHead("cnic", e.target.value)}
-          />
         </label>
         <label>
           <Lbl>Buyer Type</Lbl>
@@ -990,6 +948,25 @@ function InvoiceForm({ invoice, onCancel, onSaved }) {
             <option value="Unregistered">Unregistered</option>
             <option value="Registered">Registered</option>
           </select>
+        </label>
+      </div>
+
+      {/* Row 2 (FBR order) */}
+      <div className="grid grid-cols-1 md:grid-cols-3 gap-x-6 gap-y-3 mb-3">
+        <label>
+          <Lbl>Invoice Type</Lbl>
+          <select className={inputCls} value={h.invoiceType} onChange={(e) => setHead("invoiceType", e.target.value)}>
+            <option value="Sale Invoice">Sale Invoice</option>
+            <option value="Debit Note">Debit Note</option>
+          </select>
+        </label>
+        <label>
+          <Lbl>Invoice No.</Lbl>
+          <input className={`${inputCls} bg-gray-100 text-gray-500`} value={editing ? invoice.number : "Auto"} disabled readOnly />
+        </label>
+        <label>
+          <Lbl>Invoice Date</Lbl>
+          <input type="date" className={inputCls} value={h.date} onChange={(e) => setHead("date", e.target.value)} />
         </label>
       </div>
 
@@ -1036,7 +1013,34 @@ function InvoiceForm({ invoice, onCancel, onSaved }) {
         </label>
       </div>
 
-      {/* Row 4 */}
+      {/* Row 4 (extra fields) */}
+      <div className="grid grid-cols-1 md:grid-cols-4 gap-x-6 gap-y-3 mb-3">
+        <label>
+          <Lbl>Customer</Lbl>
+          <select className={inputCls} value={h.customerId} onChange={handleCustomer}>
+            <option value=""></option>
+            {customers.map((c) => (
+              <option key={c._id} value={c._id}>
+                {c.name}
+              </option>
+            ))}
+          </select>
+        </label>
+        <label>
+          <Lbl>Mobile No.</Lbl>
+          <input className={inputCls} value={h.mobile} onChange={(e) => setHead("mobile", e.target.value)} />
+        </label>
+        <label>
+          <Lbl>Manual Ref. No.</Lbl>
+          <input className={inputCls} value={h.manualRefNo} onChange={(e) => setHead("manualRefNo", e.target.value)} />
+        </label>
+        <label>
+          <Lbl>Po No</Lbl>
+          <input className={inputCls} value={h.poNo} onChange={(e) => setHead("poNo", e.target.value)} />
+        </label>
+      </div>
+
+      {/* Row 5 */}
       <label className="block mb-4">
         <Lbl>Remarks</Lbl>
         <input className={inputCls} value={h.remarks} onChange={(e) => setHead("remarks", e.target.value)} />
