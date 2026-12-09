@@ -315,6 +315,16 @@ export default function AppShell({ children }) {
                 <Icon name="chevron" className="h-4 w-4 text-slate-400" />
               </div>
             )}
+
+            <button
+              onClick={handleLogout}
+              className="shrink-0 inline-flex items-center gap-2 rounded-lg px-2.5 md:px-3 py-2 text-sm font-medium text-rose-600 hover:bg-rose-50 transition"
+              title="Logout"
+              aria-label="Logout"
+            >
+              <Icon name="logout" className="h-5 w-5" />
+              <span className="hidden md:inline">Logout</span>
+            </button>
           </div>
         </header>
 
