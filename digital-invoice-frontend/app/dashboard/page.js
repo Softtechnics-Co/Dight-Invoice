@@ -8,10 +8,10 @@ import { apiFetch } from "@/lib/api";
 const TZ = "Asia/Karachi";
 
 const QUICK_ACCESS = [
-  { label: "Customer", href: "/setups/customer", icon: "users", tile: "bg-blue-100 border-blue-200", chip: "text-blue-700" },
-  { label: "Product Category", href: "/setups/category", icon: "grid", tile: "bg-violet-100 border-violet-200", chip: "text-violet-700" },
-  { label: "Product", href: "/setups/inventory", icon: "box", tile: "bg-cyan-100 border-cyan-200", chip: "text-cyan-700" },
-  { label: "Sale Tax Invoice", href: "/sale/digital-invoicing", icon: "doc", tile: "bg-indigo-100 border-indigo-200", chip: "text-indigo-700" },
+  { label: "Customer", href: "/setups/customer", icon: "users", tile: "bg-blue-200 border-blue-300", chip: "text-blue-800" },
+  { label: "Product Category", href: "/setups/category", icon: "grid", tile: "bg-violet-200 border-violet-300", chip: "text-violet-800" },
+  { label: "Product", href: "/setups/inventory", icon: "box", tile: "bg-cyan-200 border-cyan-300", chip: "text-cyan-800" },
+  { label: "Sale Tax Invoice", href: "/sale/digital-invoicing", icon: "doc", tile: "bg-indigo-200 border-indigo-300", chip: "text-indigo-800" },
 ];
 
 const REPORTS = [
@@ -68,10 +68,10 @@ function Icon({ name, className = "h-5 w-5" }) {
 }
 
 const KPI_TONES = {
-  blue: { card: "bg-blue-100 border-blue-200", icon: "bg-white text-blue-700", icoName: "doc" },
-  green: { card: "bg-emerald-100 border-emerald-200", icon: "bg-white text-emerald-700", icoName: "chart" },
-  orange: { card: "bg-orange-100 border-orange-200", icon: "bg-white text-orange-600", icoName: "clock" },
-  purple: { card: "bg-violet-100 border-violet-200", icon: "bg-white text-violet-700", icoName: "users" },
+  blue: { card: "bg-blue-200 border-blue-300", icon: "bg-white text-blue-800", icoName: "doc" },
+  green: { card: "bg-emerald-200 border-emerald-300", icon: "bg-white text-emerald-800", icoName: "chart" },
+  orange: { card: "bg-orange-200 border-orange-300", icon: "bg-white text-orange-800", icoName: "clock" },
+  purple: { card: "bg-violet-200 border-violet-300", icon: "bg-white text-violet-800", icoName: "users" },
 };
 
 function KpiCard({ label, value, tone }) {

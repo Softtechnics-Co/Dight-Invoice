@@ -243,25 +243,25 @@ export default function AppShell({ children }) {
       {/* Main column */}
       <div className="flex-1 flex flex-col min-w-0">
         {/* Topbar */}
-        <header className="h-16 bg-white/85 backdrop-blur border-b border-slate-200 flex items-center gap-4 px-4 md:px-6 no-print sticky top-0 z-20">
+        <header className="h-16 bg-white/85 backdrop-blur border-b border-slate-200 flex items-center gap-3 md:gap-4 px-4 md:px-6 no-print sticky top-0 z-20">
           <button
             onClick={() => setSidebarOpen((v) => !v)}
-            className="lg:hidden w-10 h-10 rounded-lg flex items-center justify-center text-slate-600 hover:bg-slate-100 transition"
+            className="lg:hidden shrink-0 w-10 h-10 rounded-lg flex items-center justify-center text-slate-600 hover:bg-slate-100 transition"
             aria-label="Menu"
           >
             <Icon name="menu" className="h-5 w-5" />
           </button>
 
-          {/* Search */}
-          <div className="relative flex-1 max-w-md">
-            <span className="absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400">
+          {/* Search: full width on small screens, grows on large screens */}
+          <div className="relative flex-1 min-w-0 max-w-2xl">
+            <span className="absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400 pointer-events-none">
               <Icon name="search" className="h-4 w-4" />
             </span>
             <input
               value={search}
               onChange={(e) => setSearch(e.target.value)}
-              placeholder="Search..."
-              className="w-full text-sm bg-slate-100/80 border border-transparent rounded-full pl-10 pr-4 py-2 focus:outline-none focus:bg-white focus:ring-2 focus:ring-indigo-500/25 focus:border-indigo-400 transition"
+              placeholder="Search pages, setup, reports..."
+              className="w-full text-sm bg-slate-100/80 border border-transparent rounded-full pl-10 pr-4 py-2.5 focus:outline-none focus:bg-white focus:ring-2 focus:ring-indigo-500/25 focus:border-indigo-400 transition"
             />
             {searchResults.length > 0 && (
               <div className="absolute left-0 right-0 mt-2 bg-white border border-slate-200 rounded-xl shadow-lg z-30 overflow-hidden">
@@ -280,7 +280,7 @@ export default function AppShell({ children }) {
             )}
           </div>
 
-          <div className="ml-auto flex items-center gap-4">
+          <div className="shrink-0 flex items-center gap-3 md:gap-4">
             <div className="relative">
               <button
                 onClick={toggleNotif}
