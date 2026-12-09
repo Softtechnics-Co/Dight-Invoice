@@ -26,9 +26,6 @@ const rs = (n) =>
     .format(Number(n) || 0)
     .replace("PKR", "Rs.");
 
-const compact = (n) =>
-  new Intl.NumberFormat("en-PK", { notation: "compact", maximumFractionDigits: 2 }).format(Number(n) || 0);
-
 const fmtNum = (n) => (Number(n) || 0).toLocaleString("en-PK");
 
 const timeText = (d) =>
@@ -64,6 +61,44 @@ function Icon({ name, className = "h-5 w-5" }) {
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" className={className} aria-hidden="true">
       <path d={PATHS[name]} />
     </svg>
+  );
+}
+
+function BannerIllustration() {
+  return (
+    <svg viewBox="0 0 260 160" className="h-36 w-full max-w-[260px] md:h-40" aria-hidden="true">
+      <rect x="18" y="88" width="72" height="44" rx="6" fill="#1E3A8A" opacity="0.55" />
+      <rect x="70" y="10" width="110" height="140" rx="10" fill="#EFF6FF" />
+      <rect x="70" y="10" width="110" height="28" rx="10" fill="#3B82F6" />
+      <text x="125" y="29" textAnchor="middle" fontSize="12" fontWeight="700" fill="white" fontFamily="sans-serif">INVOICE</text>
+      <rect x="84" y="52" width="82" height="6" rx="3" fill="#BFDBFE" />
+      <rect x="84" y="66" width="62" height="6" rx="3" fill="#BFDBFE" />
+      <rect x="84" y="80" width="72" height="6" rx="3" fill="#BFDBFE" />
+      <rect x="84" y="104" width="82" height="14" rx="4" fill="#1E40AF" opacity="0.25" />
+      <circle cx="185" cy="120" r="24" fill="#22C55E" />
+      <path d="M174 120l8 8 14-16" stroke="white" strokeWidth="5" fill="none" strokeLinecap="round" strokeLinejoin="round" />
+    </svg>
+  );
+}
+
+function Banner() {
+  return (
+    <div className="relative overflow-hidden rounded-2xl bg-gradient-to-r from-blue-600 via-blue-600 to-indigo-700 p-6 text-white shadow-[0_10px_30px_rgba(37,99,235,0.35)] md:p-8">
+      <div className="relative z-10 flex flex-col gap-6 md:flex-row md:items-center md:justify-between">
+        <div>
+          <h2 className="text-2xl font-bold tracking-tight md:text-3xl">Digital Invoicing Software</h2>
+          <p className="mt-2 text-lg text-blue-100 md:text-xl">Invoice • Track • Grow</p>
+          <Link
+            href="/sale/digital-invoicing"
+            className="mt-6 inline-flex items-center gap-2 rounded-full bg-white px-5 py-2.5 text-sm font-semibold text-blue-700 shadow-md transition hover:-translate-y-0.5"
+          >
+            Create Invoice <span aria-hidden="true">→</span>
+          </Link>
+        </div>
+        <BannerIllustration />
+      </div>
+      <div className="pointer-events-none absolute -right-10 -top-10 h-56 w-56 rounded-full bg-white/10 blur-2xl" />
+    </div>
   );
 }
 
@@ -125,6 +160,9 @@ export default function DashboardPage() {
   return (
     <AppShell>
       <div className="space-y-6">
+        {/* Banner */}
+        <Banner />
+
         {/* Header */}
         <div className="flex flex-col gap-2 md:flex-row md:items-center md:justify-between">
           <h1 className="text-2xl font-bold text-slate-900">Dashboard</h1>
