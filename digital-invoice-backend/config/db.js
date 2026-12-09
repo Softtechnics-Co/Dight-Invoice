@@ -1,8 +1,8 @@
 import mongoose from "mongoose";
 
-// Serverless-safe: connection ko global me cache karte hain taake har
-// invocation par naya connection na bane, aur fail hone par process.exit
-// na ho (warna Vercel par FUNCTION_INVOCATION_FAILED aata hai).
+// Serverless-safe: the connection is cached globally so that every
+// invocation creates a new connection, and a failure does not call process.exit
+// (otherwise Vercel throws FUNCTION_INVOCATION_FAILED).
 let cached = globalThis.__mongoose;
 if (!cached) cached = globalThis.__mongoose = { conn: null, promise: null };
 
@@ -24,7 +24,7 @@ export default async function connectDB() {
         return m;
       })
       .catch((err) => {
-        cached.promise = null; // next request retry kare
+        cached.promise = null; // the next request retries
         throw err;
       });
   }

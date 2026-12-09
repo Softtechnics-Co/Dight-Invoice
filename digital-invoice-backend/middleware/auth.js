@@ -1,8 +1,8 @@
 import { verifyToken } from "../utils/jwt.js";
 import User from "../models/User.js";
 
-// Token ke saath DB se user bhi check hota hai: disabled user ka purana token bhi kaam nahi karta,
-// aur role change foran lagta hai (7 din ka wait nahi).
+// The user is also checked against the DB with the token: an old token of a disabled user stops working,
+// and a role change takes effect immediately (no 7-day wait).
 export async function protect(req, res, next) {
   const token = req.cookies?.token;
   const payload = token ? verifyToken(token) : null;

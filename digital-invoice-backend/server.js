@@ -22,13 +22,13 @@ import auditRoutes from "./routes/audit.js";
 
 const app = express();
 
-// Vercel / reverse proxy ke peeche real client IP milne ke liye (rate limit ke liye zaroori)
+// Behind Vercel / a reverse proxy, to get the real client IP (required for rate limiting)
 app.set("trust proxy", 1);
 
 app.disable("x-powered-by");
 app.use(helmet());
 
-// Trailing slash hata do taake origin match ho (https://x.vercel.app/ != https://x.vercel.app)
+// Remove the trailing slash so the origin matches (https://x.vercel.app/ != https://x.vercel.app)
 const allowedOrigins = (process.env.FRONTEND_URL || "https://dight-invoice.vercel.app")
   .split(",")
   .map((o) => o.trim().replace(/\/+$/, ""))
@@ -45,10 +45,10 @@ app.use(
 app.use(express.json({ limit: "8mb" }));
 app.use(cookieParser());
 
-// Health check — DB ke bagair chalta hai
+// Health check — works without the DB
 app.get("/", (req, res) => res.json({ success: true, message: "Digital Invoice API running" }));
 
-// Har /api request se pehle DB connect (cached) — serverless ke liye zaroori
+// Connect to the DB before every /api request (cached) — required for serverless
 app.use("/api", async (req, res, next) => {
   try {
     await connectDB();
@@ -80,14 +80,14 @@ app.use((req, res) => {
   res.status(404).json({ success: false, error: "Route not found" });
 });
 
-// Central error handler — stack / internal message client ko nahi jaata
+// Central error handler — stack / internal messages are not sent to the client
 app.use((err, req, res, next) => {
   console.error(err);
   if (res.headersSent) return next(err);
   res.status(500).json({ success: false, error: "Server error" });
 });
 
-// Local development: normal server. Vercel par listen nahi karte.
+// Local development: normal server. We do not listen on Vercel.
 if (!process.env.VERCEL) {
   const PORT = process.env.PORT || 5000;
   connectDB()

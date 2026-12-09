@@ -1,6 +1,6 @@
 import AuditLog from "../models/AuditLog.js";
 
-// Audit entry save karta hai. Fail ho to bhi main operation nahi rukta.
+// Saves an audit entry. The main operation does not stop even if this fails.
 export async function logAudit(req, action, entity, entityId, summary = "") {
   try {
     await AuditLog.create({

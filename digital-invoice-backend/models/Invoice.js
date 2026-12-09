@@ -177,8 +177,8 @@ const InvoiceSchema = new Schema(
 
     // --- Credit note (FBR "Debit Note") + cancel ---
     invoiceType: { type: String, enum: ["Sale Invoice", "Debit Note"], default: "Sale Invoice" },
-    refInvoice: { type: Schema.Types.ObjectId, ref: "Invoice" }, // original invoice (credit note ke liye)
-    refInvoiceNo: { type: String, default: "" }, // original FBR IRN (debit note ke liye zaroori)
+    refInvoice: { type: Schema.Types.ObjectId, ref: "Invoice" }, // original invoice (for a credit note)
+    refInvoiceNo: { type: String, default: "" }, // original FBR IRN (required for a debit note)
     cancelReason: { type: String, default: "" },
     cancelledAt: { type: Date },
   },

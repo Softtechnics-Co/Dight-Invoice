@@ -4,7 +4,7 @@ import bcrypt from "bcryptjs";
 const UserSchema = new Schema(
   {
     name: { type: String, required: true, trim: true },
-    // Email ab optional hai. Jo email di gayi ho wo unique honi chahiye.
+    // Email is now optional. If an email is given, it must be unique.
     email: {
       type: String,
       unique: true,
@@ -13,7 +13,7 @@ const UserSchema = new Schema(
       trim: true,
       index: true,
     },
-    // Login aur identity ke liye: NTN (7 digits) ya CNIC (13 digits) mein se kam se kam ek zaroori hai.
+    // For login and identity, at least one of NTN (7 digits) or CNIC (13 digits) is required.
     ntn: { type: String, trim: true, unique: true, sparse: true },
     cnic: { type: String, trim: true, unique: true, sparse: true },
     password: { type: String, required: true, minlength: 8 },
@@ -23,10 +23,10 @@ const UserSchema = new Schema(
   { timestamps: true }
 );
 
-// NTN ya CNIC dono mein se ek zaroori hai
+// One of NTN or CNIC is required
 UserSchema.pre("validate", function (next) {
   if (!this.ntn && !this.cnic) {
-    this.invalidate("ntn", "NTN ya CNIC mein se ek zaroori hai.");
+    this.invalidate("ntn", "One of NTN or CNIC is required.");
   }
   next();
 });

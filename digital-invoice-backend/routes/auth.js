@@ -17,19 +17,19 @@ const COOKIE_OPTS = {
   ...(process.env.COOKIE_DOMAIN ? { domain: process.env.COOKIE_DOMAIN } : {}),
 };
 
-// Brute-force se bachao: 15 minute mein ek IP se max 10 login attempts
+// Protection against brute-force: max 10 login attempts per IP in 15 minutes
 const loginLimiter = rateLimit({
   windowMs: 15 * 60 * 1000,
   limit: 10,
   standardHeaders: "draft-7",
   legacyHeaders: false,
-  message: { success: false, error: "Bohat zyada login attempts. 15 minute baad try karo." },
+  message: { success: false, error: "Too many login attempts. Try again after 15 minutes." },
 });
 
-// Sirf digits rakhta hai: "12-3456789-0" -> "1234567890", "35201-1234567-1" -> "3520112345671"
+// Keeps only digits: "12-3456789-0" -> "1234567890", "35201-1234567-1" -> "3520112345671"
 const digitsOnly = (value) => String(value ?? "").replace(/\D/g, "");
 
-// NTN = 7 digits, CNIC = 13 digits. Invalid ho to null return karta hai.
+// NTN = 7 digits, CNIC = 13 digits. Returns null if invalid.
 const normalizeNtn = (value) => {
   const d = digitsOnly(value);
   return d.length === 7 ? d : null;
@@ -51,8 +51,8 @@ router.get("/bootstrap-status", async (req, res) => {
 });
 
 // POST /api/auth/signup
-// Required: name, password (8+), aur NTN ya CNIC mein se kam se kam ek.
-// Email optional hai.
+// Required: name, password (8+), and at least one of NTN or CNIC.
+// Email is optional.
 router.post("/signup", async (req, res) => {
   try {
     const { name, email: rawEmail, password, ntn: rawNtn, cnic: rawCnic } = req.body || {};
@@ -61,33 +61,33 @@ router.post("/signup", async (req, res) => {
     if (!name || !password) {
       return res
         .status(400)
-        .json({ success: false, error: "Naam aur password zaroori hain." });
+        .json({ success: false, error: "Name and password are required." });
     }
     if (typeof password !== "string" || password.length < 8) {
       return res
         .status(400)
-        .json({ success: false, error: "Password kam se kam 8 characters ka hona chahiye." });
+        .json({ success: false, error: "Password must be at least 8 characters long." });
     }
 
     const ntn = rawNtn ? normalizeNtn(rawNtn) : null;
     const cnic = rawCnic ? normalizeCnic(rawCnic) : null;
 
     if (rawNtn && !ntn) {
-      return res.status(400).json({ success: false, error: "NTN 7 digits ka hona chahiye." });
+      return res.status(400).json({ success: false, error: "NTN must be 7 digits." });
     }
     if (rawCnic && !cnic) {
-      return res.status(400).json({ success: false, error: "CNIC 13 digits ka hona chahiye." });
+      return res.status(400).json({ success: false, error: "CNIC must be 13 digits." });
     }
     if (!ntn && !cnic) {
       return res
         .status(400)
-        .json({ success: false, error: "NTN ya CNIC mein se ek zaroori hai." });
+        .json({ success: false, error: "One of NTN or CNIC is required." });
     }
 
     const email =
       typeof rawEmail === "string" && rawEmail.trim() ? rawEmail.trim().toLowerCase() : null;
     if (email && !email.includes("@")) {
-      return res.status(400).json({ success: false, error: "Email ka format sahi nahi hai." });
+      return res.status(400).json({ success: false, error: "Email format is invalid." });
     }
 
     const existingCount = await User.countDocuments();
@@ -103,7 +103,7 @@ router.post("/signup", async (req, res) => {
       if (!actor || actor.role !== "admin" || actor.active === false) {
         return res
           .status(403)
-          .json({ success: false, error: "Sirf admin naye account bana sakta hai." });
+          .json({ success: false, error: "Only an admin can create new accounts." });
       }
       role = role === "admin" ? "admin" : "staff";
     }
@@ -121,7 +121,7 @@ router.post("/signup", async (req, res) => {
     if (err.code === 11000) {
       return res
         .status(409)
-        .json({ success: false, error: "Is email, NTN ya CNIC se account pehle se maujood hai." });
+        .json({ success: false, error: "An account with this email, NTN or CNIC already exists." });
     }
     if (err.name === "ValidationError") {
       const first = Object.values(err.errors || {})[0];
@@ -134,8 +134,8 @@ router.post("/signup", async (req, res) => {
 });
 
 // POST /api/auth/login
-// Body: { identifier, password } — identifier = NTN ya CNIC ya email
-// (purane clients ke liye { email, password } bhi chalta hai)
+// Body: { identifier, password } — identifier = NTN or CNIC or email
+// ({ email, password } also works for older clients)
 router.post("/login", loginLimiter, async (req, res) => {
   try {
     const identifier = req.body?.identifier ?? req.body?.email;
@@ -149,7 +149,7 @@ router.post("/login", loginLimiter, async (req, res) => {
     ) {
       return res
         .status(400)
-        .json({ success: false, error: "NTN/CNIC aur password zaroori hain." });
+        .json({ success: false, error: "NTN/CNIC and password are required." });
     }
 
     const raw = identifier.trim();
@@ -166,7 +166,7 @@ router.post("/login", loginLimiter, async (req, res) => {
       if (or.length === 0) {
         return res
           .status(400)
-          .json({ success: false, error: "NTN 7 digits ya CNIC 13 digits daalein." });
+          .json({ success: false, error: "Enter a 7-digit NTN or a 13-digit CNIC." });
       }
       query = { $or: or };
     }
@@ -175,12 +175,12 @@ router.post("/login", loginLimiter, async (req, res) => {
     if (!user || !(await user.comparePassword(password))) {
       return res
         .status(401)
-        .json({ success: false, error: "NTN/CNIC ya password galat hai." });
+        .json({ success: false, error: "NTN/CNIC or password is incorrect." });
     }
     if (user.active === false) {
       return res
         .status(403)
-        .json({ success: false, error: "Ye account disabled hai. Admin se rabta karo." });
+        .json({ success: false, error: "This account is disabled. Contact the admin." });
     }
 
     const token = signToken({

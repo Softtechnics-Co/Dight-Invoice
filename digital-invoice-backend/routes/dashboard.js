@@ -9,7 +9,7 @@ router.use(protect);
 const TZ = "Asia/Karachi";
 const r2 = (v) => Math.round((Number(v) || 0) * 100) / 100;
 
-// Year/month us timezone ke hisaab se (server UTC par chalta hai, Pakistan mein 5 ghante aage)
+// Year/month are calculated in that timezone (the server runs on UTC, Pakistan is 5 hours ahead)
 function ymInTz(d) {
   const parts = new Intl.DateTimeFormat("en-US", { timeZone: TZ, year: "numeric", month: "numeric" }).formatToParts(d);
   return {
@@ -19,8 +19,8 @@ function ymInTz(d) {
 }
 
 // GET /api/dashboard/summary
-// Aggregation se chalta hai (saari invoices memory mein load nahi hoti).
-// Cancelled invoices ka total nahi jorte; credit notes (Debit Note) total ko ghatate hain.
+// Runs as an aggregation (all invoices are not loaded into memory).
+// Cancelled invoices are not added to the total; credit notes (Debit Notes) reduce the total.
 router.get("/summary", async (req, res) => {
   try {
     await refreshOverdue();

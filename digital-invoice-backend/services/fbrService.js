@@ -32,8 +32,8 @@ function endpointUrl() {
 // Format a JS Date (or date string) as FBR's expected "YYYY-MM-DD".
 function fbrDate(d) {
   const date = d instanceof Date ? d : new Date(d);
-  // Pakistan time (UTC+5) ke hisaab se YYYY-MM-DD. toISOString UTC deta hai,
-  // jis se PKT midnight wali date ek din pehle ho jaati thi.
+  // YYYY-MM-DD in Pakistan time (UTC+5). toISOString returns UTC,
+  // which made the PKT-midnight date one day earlier.
   return new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Karachi" }).format(date);
 }
 
@@ -114,17 +114,17 @@ function findMissingFields(invoice) {
   const seller = invoice.business || {};
   const buyer = invoice.client || {};
 
-  if (!seller.ntn) problems.push("Business ka NTN/CNIC missing hai (Business details mein add karo).");
-  if (!seller.province) problems.push("Business ka province missing hai.");
-  if (!buyer.ntn && !buyer.cnic) problems.push("Client ka NTN ya CNIC missing hai.");
-  if (!buyer.province) problems.push("Client ka province missing hai.");
+  if (!seller.ntn) problems.push("Business NTN/CNIC is missing (add it in Business details).");
+  if (!seller.province) problems.push("Business province is missing.");
+  if (!buyer.ntn && !buyer.cnic) problems.push("Client NTN or CNIC is missing.");
+  if (!buyer.province) problems.push("Client province is missing.");
 
   if (invoice.invoiceType === "Debit Note" && !invoice.refInvoiceNo) {
-    problems.push("Credit note ke liye original invoice ka IRN missing hai.");
+    problems.push("IRN of the original invoice is missing for the credit note.");
   }
 
   (invoice.items || []).forEach((it, i) => {
-    if (!it.hsCode) problems.push(`Item ${i + 1} ("${it.productName || it.desc || "no description"}") ka HS Code missing hai.`);
+    if (!it.hsCode) problems.push(`Item ${i + 1} ("${it.productName || it.desc || "no description"}") HS Code is missing.`);
   });
 
   return problems;
@@ -138,14 +138,14 @@ function findMissingFields(invoice) {
 async function submitInvoice(invoice) {
   const missingFields = findMissingFields(invoice);
   if (missingFields.length) {
-    return { success: false, error: "Invoice FBR ke liye complete nahi hai.", missingFields };
+    return { success: false, error: "The invoice is not complete for FBR.", missingFields };
   }
 
   if (!isConfigured()) {
     return {
       success: false,
       error:
-        "FBR token configure nahi hai. Backend ke .env mein FBR_BEARER_TOKEN add karo (iris.fbr.gov.pk se milta hai), phir dobara try karo.",
+        "FBR token is not configured. Add FBR_BEARER_TOKEN to the backend .env (it is issued by iris.fbr.gov.pk), then try again.",
     };
   }
 
@@ -172,7 +172,7 @@ async function submitInvoice(invoice) {
       const msg =
         raw?.validationResponse?.error ||
         raw?.error ||
-        `FBR ne reject kar diya (HTTP ${res.status}).`;
+        `FBR rejected it (HTTP ${res.status}).`;
       return { success: false, error: msg, raw };
     }
 
@@ -181,16 +181,16 @@ async function submitInvoice(invoice) {
     const qrCode = raw?.QRCode || raw?.qrCode || "";
 
     if (!invoiceNumber) {
-      const msg = raw?.validationResponse?.error || "FBR se IRN nahi mila — response check karo.";
+      const msg = raw?.validationResponse?.error || "No IRN received from FBR — check the response.";
       return { success: false, error: msg, raw };
     }
 
     return { success: true, irn: invoiceNumber, qrCode, raw };
   } catch (err) {
     if (err.name === "AbortError") {
-      return { success: false, error: "FBR server se timeout ho gaya, dobara try karo." };
+      return { success: false, error: "FBR server timed out, please try again." };
     }
-    return { success: false, error: err.message || "FBR se connect nahi ho saka." };
+    return { success: false, error: err.message || "Could not connect to FBR." };
   }
 }
 

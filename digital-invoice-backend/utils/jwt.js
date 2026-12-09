@@ -1,10 +1,10 @@
 import jwt from "jsonwebtoken";
 
-// JWT_SECRET ke bagair app start hi nahi hogi (fail-fast). Kamzor/short
-// secret bhi reject karte hain taake brute-force asaan na ho.
+// The app will not start without JWT_SECRET (fail-fast). Weak/short
+// secrets are also rejected so that brute-force attacks are not easy.
 const SECRET = process.env.JWT_SECRET;
 if (!SECRET || SECRET.length < 32) {
-  throw new Error("JWT_SECRET .env mein missing hai ya 32 characters se chhota hai.");
+  throw new Error("JWT_SECRET is missing from .env or is shorter than 32 characters.");
 }
 
 const ALGORITHM = "HS256";

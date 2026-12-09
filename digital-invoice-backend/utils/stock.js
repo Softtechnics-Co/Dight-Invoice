@@ -2,8 +2,8 @@ import mongoose from "mongoose";
 import InventoryItem from "../models/InventoryItem.js";
 import StockMovement from "../models/StockMovement.js";
 
-// direction "out" = bechna (stock kam)  |  "in" = wapas / return / reversal (stock barhao)
-// $inc se update atomic hota hai, is liye do requests ek saath bhi stock kharab nahi karti.
+// direction "out" = sold (stock decreases)  |  "in" = returned / reversal (stock increases)
+// The update uses $inc so it is atomic; therefore two simultaneous requests cannot corrupt the stock.
 export async function moveStock(items, direction, { reference = "", userId, note = "" } = {}) {
   const skipped = [];
   for (const line of items || []) {

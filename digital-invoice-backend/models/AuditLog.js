@@ -1,6 +1,6 @@
 import mongoose, { Schema } from "mongoose";
 
-// Har important change ka record: kisne, kya, kab kiya.
+// Record of every important change: who did what, and when.
 const AuditLogSchema = new Schema({
   actor: { type: Schema.Types.ObjectId, ref: "User" },
   actorName: { type: String, default: "" },

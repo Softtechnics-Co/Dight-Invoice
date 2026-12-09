@@ -2,7 +2,7 @@ import { Router } from "express";
 import { protect, adminOnly } from "../middleware/auth.js";
 import { logAudit } from "./audit.js";
 
-// Client ko yeh fields set karne ki ijazat nahi (ownership / internal fields).
+// The client is not allowed to set these fields (ownership / internal fields).
 const PROTECTED_FIELDS = ["_id", "__v", "createdAt", "updatedAt", "createdBy"];
 
 export function sanitizeBody(body) {
@@ -14,8 +14,8 @@ export function sanitizeBody(body) {
 // Builds a standard REST router (list/get/create/update/delete) for a
 // given Mongoose model.
 //  - Reads: any logged-in user (staff or admin).
-//  - Writes (create/update/delete): admin only by default, aur har write audit log mein jaata hai.
-//    Staff ko master data edit karne dena ho to { writeRole: "staff" } pass karo.
+//  - Writes (create/update/delete): admin only by default, and every write goes to the audit log.
+//    To let staff edit master data, pass { writeRole: "staff" }.
 export function createCrudRouter(Model, { populate, writeRole = "admin" } = {}) {
   const router = Router();
   router.use(protect);

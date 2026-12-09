@@ -1,7 +1,7 @@
 import Invoice from "../models/Invoice.js";
 
-// Ye fields FBR par submit hone ke baad lock ho jaati hain (FBR record ke mutabiq).
-// Status, payment (receivedAmount) aur remarks/notes badal sakte hain.
+// These fields are locked after submission to FBR (to match the FBR record).
+// Status, payment (receivedAmount) and remarks/notes can still be changed.
 export const LOCKED_WHEN_SUBMITTED = [
   "items",
   "business",
@@ -14,20 +14,20 @@ export const LOCKED_WHEN_SUBMITTED = [
   "invoiceType",
 ];
 
-// Cancelled invoice ka stock hisaab mein nahi aata.
+// A cancelled invoice's stock is not counted.
 export function isStockActive(status) {
   return status !== "cancelled";
 }
 
-// Items ki "signature" (item + qty). Agar yeh same hai to stock dobara adjust nahi hota.
+// Items "signature" (item + qty). If it is the same, stock is not adjusted again.
 export function itemsKey(items) {
   return JSON.stringify((items || []).map((i) => [String(i.itemId || ""), Number(i.qty) || 0]));
 }
 
-// Payment ke hisaab se status:
-//  - draft / cancelled: kuch nahi badalta
-//  - poori raqam mil gayi (receivedAmount >= total) -> paid
-//  - paid tha lekin ab poori raqam nahi -> sent
+// Status based on payment:
+//  - draft / cancelled: nothing changes
+//  - full amount received (receivedAmount >= total) -> paid
+//  - was paid but the full amount is no longer received -> sent
 export function nextPaymentStatus({ status, total, receivedAmount }) {
   if (status === "draft" || status === "cancelled") return status;
   const fullyPaid = Number(total) > 0 && Number(receivedAmount) + 0.005 >= Number(total);
@@ -36,12 +36,12 @@ export function nextPaymentStatus({ status, total, receivedAmount }) {
   return status;
 }
 
-// Jin invoices ki due date guzar gayi hai aur poori raqam nahi mili, unhe "overdue" karo.
+// Invoices whose due date has passed and whose full amount has not been received are marked "overdue".
 export async function refreshOverdue(now = new Date()) {
   await Invoice.updateMany({ status: "sent", dueDate: { $lt: now } }, { $set: { status: "overdue" } });
 }
 
-// Sirf locked fields ka snapshot (comparison ke liye)
+// Snapshot of only the locked fields (for comparison)
 export function pickLocked(obj) {
   const out = {};
   LOCKED_WHEN_SUBMITTED.forEach((k) => (out[k] = obj[k]));

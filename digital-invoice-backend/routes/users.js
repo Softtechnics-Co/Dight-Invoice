@@ -23,18 +23,18 @@ async function activeAdminCount(excludeId) {
   return User.countDocuments(filter);
 }
 
-// POST /api/users/me/password -> koi bhi logged-in user apna password badal sakta hai
+// POST /api/users/me/password -> any logged-in user can change their own password
 router.post("/me/password", async (req, res) => {
   try {
     const { currentPassword, newPassword } = req.body || {};
     if (typeof newPassword !== "string" || newPassword.length < MIN_PASSWORD) {
-      return res.status(400).json({ success: false, error: `Naya password kam az kam ${MIN_PASSWORD} characters ka ho.` });
+      return res.status(400).json({ success: false, error: `New password must be at least ${MIN_PASSWORD} characters long.` });
     }
     const user = await User.findById(req.user.id);
     if (!user || !(await user.comparePassword(String(currentPassword || "")))) {
-      return res.status(400).json({ success: false, error: "Current password galat hai." });
+      return res.status(400).json({ success: false, error: "Current password is incorrect." });
     }
-    user.password = newPassword; // pre-save hook hash karega
+    user.password = newPassword; // the pre-save hook will hash it
     await user.save();
     await logAudit(req, "update", "User", user._id, `${user.email}: password changed`);
     res.json({ success: true });
@@ -43,7 +43,7 @@ router.post("/me/password", async (req, res) => {
   }
 });
 
-// Baaqi sab routes sirf admin ke liye
+// All other routes are for admins only
 router.use(adminOnly);
 
 // GET /api/users
@@ -68,22 +68,22 @@ router.patch("/:id", async (req, res) => {
     const disabling = active === false && user.active !== false;
 
     if (isSelf && (demoting || disabling)) {
-      return res.status(400).json({ success: false, error: "Apna role ya status khud change nahi kar sakte." });
+      return res.status(400).json({ success: false, error: "You cannot change your own role or status." });
     }
     if ((demoting || disabling) && user.role === "admin" && user.active !== false) {
       if ((await activeAdminCount(user._id)) === 0) {
-        return res.status(400).json({ success: false, error: "Kam az kam ek active admin zaroori hai." });
+        return res.status(400).json({ success: false, error: "At least one active admin is required." });
       }
     }
 
     const changes = [];
     if (name !== undefined) {
-      if (!String(name).trim()) return res.status(400).json({ success: false, error: "Name khali nahi ho sakta." });
+      if (!String(name).trim()) return res.status(400).json({ success: false, error: "Name cannot be empty." });
       user.name = String(name).trim();
       changes.push("name");
     }
     if (role !== undefined) {
-      if (!["admin", "staff"].includes(role)) return res.status(400).json({ success: false, error: "Role admin ya staff hona chahiye." });
+      if (!["admin", "staff"].includes(role)) return res.status(400).json({ success: false, error: "Role must be admin or staff." });
       user.role = role;
       changes.push(`role=${role}`);
     }
@@ -100,12 +100,12 @@ router.patch("/:id", async (req, res) => {
   }
 });
 
-// POST /api/users/:id/reset-password -> admin kisi bhi user ka password reset kare
+// POST /api/users/:id/reset-password -> admin resets any user's password
 router.post("/:id/reset-password", async (req, res) => {
   try {
     const { newPassword } = req.body || {};
     if (typeof newPassword !== "string" || newPassword.length < MIN_PASSWORD) {
-      return res.status(400).json({ success: false, error: `Password kam az kam ${MIN_PASSWORD} characters ka ho.` });
+      return res.status(400).json({ success: false, error: `Password must be at least ${MIN_PASSWORD} characters long.` });
     }
     const user = await User.findById(req.params.id);
     if (!user) return res.status(404).json({ success: false, error: "User not found" });
@@ -124,10 +124,10 @@ router.delete("/:id", async (req, res) => {
     const user = await User.findById(req.params.id);
     if (!user) return res.status(404).json({ success: false, error: "User not found" });
     if (String(user._id) === req.user.id) {
-      return res.status(400).json({ success: false, error: "Apna account khud delete nahi kar sakte." });
+      return res.status(400).json({ success: false, error: "You cannot delete your own account." });
     }
     if (user.role === "admin" && user.active !== false && (await activeAdminCount(user._id)) === 0) {
-      return res.status(400).json({ success: false, error: "Kam az kam ek active admin zaroori hai." });
+      return res.status(400).json({ success: false, error: "At least one active admin is required." });
     }
     await user.deleteOne();
     await logAudit(req, "delete", "User", user._id, user.email);

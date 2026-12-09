@@ -43,13 +43,13 @@ async function nextNumber() {
   }
 }
 
-// Stock direction: normal sale = "out" (stock kam). Debit note (credit note) = "in" (maal wapas).
+// Stock direction: normal sale = "out" (stock decreases). Debit note (credit note) = "in" (goods returned).
 function directions(invoiceType) {
   const forward = invoiceType === "Debit Note" ? "in" : "out";
   return { forward, reverse: forward === "in" ? "out" : "in" };
 }
 
-// Invoice ki current state ka snapshot
+// Snapshot of the invoice's current state
 function snapshot(doc) {
   const o = doc.toObject ? doc.toObject() : doc;
   return {
@@ -60,9 +60,9 @@ function snapshot(doc) {
   };
 }
 
-// prev = pehle wala state (null = naya invoice), next = naya state.
-// Agar invoice pehle active thi aur ab cancel/delete ya items badle, to purana stock wapas karte hain.
-// Phir agar naya state active hai to naye items ka stock apply karte hain.
+// prev = previous state (null = new invoice), next = new state.
+// If the invoice was active before and is now cancelled/deleted or its items changed, the old stock is restored.
+// Then, if the new state is active, the new items' stock is applied.
 async function adjustStock(prev, next, userId) {
   const { forward, reverse } = directions(next.invoiceType);
   const wasActive = prev ? isStockActive(prev.status) : false;
@@ -77,7 +77,7 @@ async function adjustStock(prev, next, userId) {
   }
 }
 
-// Payment ke hisaab se status sync karta hai
+// Syncs the status based on payment
 async function syncPaymentStatus(invoice) {
   const newStatus = nextPaymentStatus(invoice);
   if (newStatus !== invoice.status) {
@@ -111,7 +111,7 @@ router.get("/:id", async (req, res) => {
   }
 });
 
-// POST /api/invoices  -> create (stock turant ghatta hai)
+// POST /api/invoices  -> create (stock is reduced immediately)
 router.post("/", async (req, res) => {
   try {
     const data = pickFields(req.body);
@@ -146,7 +146,7 @@ router.put("/:id", async (req, res) => {
     const data = pickFields(req.body);
     delete data.number; // Document No never changes
 
-    // FBR par submit ho chuki invoice ke FBR wale fields change nahi ho sakte
+    // FBR fields of an invoice already submitted to FBR cannot be changed
     if (invoice.fbr?.status === "submitted") {
       const before = JSON.stringify(pickLocked(invoice.toObject()));
       invoice.set(data);
@@ -155,7 +155,7 @@ router.put("/:id", async (req, res) => {
         return res.status(409).json({
           success: false,
           error:
-            "Ye invoice FBR par submit ho chuki hai. Items, party ya tax details change nahi ho sakti. Sirf status, payment ya remarks badlo, ya credit note banao.",
+            "This invoice has already been submitted to FBR. Items, party or tax details cannot be changed. Only change the status, payment or remarks, or create a credit note.",
         });
       }
     } else {
@@ -175,7 +175,7 @@ router.put("/:id", async (req, res) => {
   }
 });
 
-// POST /api/invoices/:id/cancel  -> invoice cancel, stock wapas
+// POST /api/invoices/:id/cancel  -> cancel invoice, stock is restored
 router.post("/:id/cancel", async (req, res) => {
   try {
     const invoice = await Invoice.findById(req.params.id);
@@ -183,7 +183,7 @@ router.post("/:id/cancel", async (req, res) => {
       return res.status(404).json({ success: false, error: "Invoice not found" });
     }
     if (invoice.status === "cancelled") {
-      return res.status(400).json({ success: false, error: "Invoice pehle hi cancel ho chuki hai." });
+      return res.status(400).json({ success: false, error: "Invoice is already cancelled." });
     }
 
     const prev = snapshot(invoice);
@@ -196,7 +196,7 @@ router.post("/:id/cancel", async (req, res) => {
 
     const note =
       invoice.fbr?.status === "submitted"
-        ? "Local cancel ho gaya. FBR portal par bhi cancel/credit note ka process alag se karna hoga."
+        ? "Cancelled locally. The cancel/credit note process on the FBR portal must be done separately."
         : undefined;
     res.json({ success: true, data: invoice, message: note });
   } catch {
@@ -204,8 +204,8 @@ router.post("/:id/cancel", async (req, res) => {
   }
 });
 
-// POST /api/invoices/:id/credit-note -> FBR submitted invoice ke against Debit Note (credit note) banao
-// Body (optional): { items: [{ index, qty }] } — na ho to poori invoice ka credit note
+// POST /api/invoices/:id/credit-note -> create a Debit Note (credit note) against an FBR-submitted invoice
+// Body (optional): { items: [{ index, qty }] } — if omitted, a credit note for the whole invoice
 router.post("/:id/credit-note", async (req, res) => {
   try {
     const orig = await Invoice.findById(req.params.id).lean();
@@ -213,15 +213,15 @@ router.post("/:id/credit-note", async (req, res) => {
       return res.status(404).json({ success: false, error: "Invoice not found" });
     }
     if (orig.invoiceType === "Debit Note") {
-      return res.status(400).json({ success: false, error: "Credit note par dobara credit note nahi banta." });
+      return res.status(400).json({ success: false, error: "A credit note cannot be made against a credit note." });
     }
     if (orig.status === "cancelled") {
-      return res.status(400).json({ success: false, error: "Cancelled invoice ka credit note nahi banta." });
+      return res.status(400).json({ success: false, error: "A credit note cannot be created for a cancelled invoice." });
     }
     if (orig.fbr?.status !== "submitted" || !orig.fbr?.irn) {
       return res.status(400).json({
         success: false,
-        error: "Credit note ke liye pehle original invoice FBR par submit honi chahiye (IRN chahiye).",
+        error: "The original invoice must first be submitted to FBR for a credit note (IRN required).",
       });
     }
 
@@ -238,12 +238,12 @@ router.post("/:id/credit-note", async (req, res) => {
       if (qty > (Number(line.qty) || 0)) {
         return res
           .status(400)
-          .json({ success: false, error: `Item ${idx + 1} ki quantity original se zyada nahi ho sakti.` });
+          .json({ success: false, error: `Quantity of item ${idx + 1} cannot exceed the original.` });
       }
       lines.push({ ...line, qty });
     }
     if (!lines.length) {
-      return res.status(400).json({ success: false, error: "Kam az kam ek item ki quantity do." });
+      return res.status(400).json({ success: false, error: "Give at least one item a quantity." });
     }
 
     const number = await nextNumber();
@@ -285,10 +285,10 @@ router.post("/:id/fbr-submit", async (req, res) => {
       return res.status(404).json({ success: false, error: "Invoice not found" });
     }
     if (invoice.status === "cancelled") {
-      return res.status(400).json({ success: false, error: "Cancelled invoice submit nahi ho sakti." });
+      return res.status(400).json({ success: false, error: "A cancelled invoice cannot be submitted." });
     }
     if (invoice.fbr?.status === "submitted") {
-      return res.status(409).json({ success: false, error: "Ye invoice pehle hi FBR par submit ho chuki hai.", data: invoice });
+      return res.status(409).json({ success: false, error: "This invoice has already been submitted to FBR.", data: invoice });
     }
 
     invoice.fbr.status = "pending";
@@ -323,7 +323,7 @@ router.post("/:id/fbr-submit", async (req, res) => {
 });
 
 // POST /api/invoices/fbr-bulk-submit -> upsert + submit many invoices to FBR at once
-// Body: { invoices: [...] } — har entry POST /api/invoices jaisi shape. Har result ek order mein.
+// Body: { invoices: [...] } — each entry has the same shape as POST /api/invoices. Results are returned in the same order.
 router.post("/fbr-bulk-submit", async (req, res) => {
   const incoming = Array.isArray(req.body?.invoices) ? req.body.invoices : [];
   const results = [];
@@ -331,7 +331,7 @@ router.post("/fbr-bulk-submit", async (req, res) => {
   for (const raw of incoming) {
     const number = String(raw?.number || "").trim();
     if (!number) {
-      results.push({ number: "", success: false, error: "Invoice number missing hai." });
+      results.push({ number: "", success: false, error: "Invoice number is missing." });
       continue;
     }
 
@@ -341,7 +341,7 @@ router.post("/fbr-bulk-submit", async (req, res) => {
         results.push({
           number,
           success: false,
-          error: "Ye invoice pehle hi FBR par submit ho chuki hai.",
+          error: "This invoice has already been submitted to FBR.",
           irn: invoice.fbr.irn,
           invoiceId: invoice._id,
         });
@@ -401,7 +401,7 @@ router.post("/fbr-bulk-submit", async (req, res) => {
   res.json({ success: true, data: results });
 });
 
-// DELETE /api/invoices/:id -> stock wapas, phir delete. FBR-submitted invoice delete nahi hoti.
+// DELETE /api/invoices/:id -> stock is restored, then deleted. An FBR-submitted invoice is not deleted.
 router.delete("/:id", async (req, res) => {
   try {
     const invoice = await Invoice.findById(req.params.id);
@@ -411,7 +411,7 @@ router.delete("/:id", async (req, res) => {
     if (invoice.fbr?.status === "submitted") {
       return res.status(409).json({
         success: false,
-        error: "FBR par submit invoice delete nahi ho sakti. Cancel karo ya credit note banao.",
+        error: "An invoice submitted to FBR cannot be deleted. Cancel it or create a credit note.",
       });
     }
 
