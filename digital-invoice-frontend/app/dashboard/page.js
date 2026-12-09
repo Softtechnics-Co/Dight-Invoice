@@ -66,7 +66,7 @@ function Icon({ name, className = "h-5 w-5" }) {
 
 function BannerIllustration() {
   return (
-    <svg viewBox="0 0 260 160" className="h-36 w-full max-w-[260px] md:h-40" aria-hidden="true">
+    <svg viewBox="0 0 260 160" className="h-20 w-36 shrink-0 md:h-24 md:w-44" aria-hidden="true">
       <rect x="18" y="88" width="72" height="44" rx="6" fill="#1E3A8A" opacity="0.55" />
       <rect x="70" y="10" width="110" height="140" rx="10" fill="#EFF6FF" />
       <rect x="70" y="10" width="110" height="28" rx="10" fill="#3B82F6" />
@@ -83,14 +83,14 @@ function BannerIllustration() {
 
 function Banner() {
   return (
-    <div className="relative overflow-hidden rounded-2xl bg-gradient-to-r from-blue-600 via-blue-600 to-indigo-700 p-6 text-white shadow-[0_10px_30px_rgba(37,99,235,0.35)] md:p-8">
-      <div className="relative z-10 flex flex-col gap-6 md:flex-row md:items-center md:justify-between">
+    <div className="relative overflow-hidden rounded-2xl bg-gradient-to-r from-blue-600 via-blue-600 to-indigo-700 px-5 py-4 text-white shadow-[0_8px_24px_rgba(37,99,235,0.3)] md:px-7 md:py-5">
+      <div className="relative z-10 flex items-center justify-between gap-4">
         <div>
-          <h2 className="text-2xl font-bold tracking-tight md:text-3xl">Digital Invoicing Software</h2>
-          <p className="mt-2 text-lg text-blue-100 md:text-xl">Invoice • Track • Grow</p>
+          <h2 className="text-xl font-bold tracking-tight md:text-2xl">Digital Invoicing Software</h2>
+          <p className="mt-1 text-sm text-blue-100 md:text-base">Invoice • Track • Grow</p>
           <Link
             href="/sale/digital-invoicing"
-            className="mt-6 inline-flex items-center gap-2 rounded-full bg-white px-5 py-2.5 text-sm font-semibold text-blue-700 shadow-md transition hover:-translate-y-0.5"
+            className="mt-3 inline-flex items-center gap-2 rounded-full bg-white px-4 py-2 text-sm font-semibold text-blue-700 shadow-md transition hover:-translate-y-0.5"
           >
             Create Invoice <span aria-hidden="true">→</span>
           </Link>
