@@ -146,6 +146,11 @@ router.put("/:id", async (req, res) => {
     const data = pickFields(req.body);
     delete data.number; // Document No never changes
 
+    // Data protection: agar update mein items khali aayein, to purane items mat mitao
+    if (Array.isArray(data.items) && data.items.length === 0 && invoice.items?.length) {
+      delete data.items;
+    }
+
     // FBR par submit ho chuki invoice ke FBR wale fields change nahi ho sakte
     if (invoice.fbr?.status === "submitted") {
       const before = JSON.stringify(pickLocked(invoice.toObject()));
