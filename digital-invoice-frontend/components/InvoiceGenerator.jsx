@@ -86,6 +86,7 @@ const emptyRow = (saleType = DEFAULT_SALE_TAX_TYPE) => ({
   stockAvailable: 0,
   qty: "1",
   uom: "",
+  amount: "",
   rate: "0",
   retailValue: "",
   saleType,
@@ -102,7 +103,7 @@ const emptyRow = (saleType = DEFAULT_SALE_TAX_TYPE) => ({
 // Item-level maths (the backend uses the same formulas when it saves).
 function calcRow(r) {
   const qty = num(r.qty);
-  const amount = r2(qty * num(r.rate));
+  const amount = r2(num(r.amount));
   const discountAmount = r2((amount * num(r.discountPct)) / 100);
   const gross = r2(amount - discountAmount);
   const taxBase = num(r.retailValue) > 0 ? num(r.retailValue) * qty : gross;
@@ -665,6 +666,7 @@ function rowFromInvoiceItem(it, fallbackSaleType, invoiceTaxPct = 0, invoiceDisc
     qty: String(it.qty ?? 1),
     uom: it.uom || "",
     rate: String(it.rate ?? 0),
+    amount: s(it.amount),
     retailValue: s(it.retailValue),
     saleType: it.saleType || fallbackSaleType,
     sroId: it.sroId || "",
@@ -859,6 +861,7 @@ function InvoiceForm({ invoice, onCancel, onSaved }) {
         qty: num(r.qty),
         uom: r.uom,
         rate: num(r.rate),
+        amount: num(r.amount),
         retailValue: r.retailValue === "" ? null : num(r.retailValue),
         saleType: r.saleType,
         sroId: r.sroId,
@@ -1154,7 +1157,7 @@ function InvoiceForm({ invoice, onCancel, onSaved }) {
                     <input type="number" min="0" step="any" className={`${cellCls} text-right`} value={r.rate} onChange={set("rate")} />
                   </td>
                   <td className="p-1">
-                    <div className={roCls}>{fix2(c.amount)}</div>
+                    <input type="number" min="0" step="any" className={`${cellCls} text-right`} value={r.amount} onChange={set("amount")} />
                   </td>
                   <td className="p-1">
                     <input type="number" min="0" step="any" className={`${cellCls} text-right`} value={r.retailValue} onChange={set("retailValue")} />
