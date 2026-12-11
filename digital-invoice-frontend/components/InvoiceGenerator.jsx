@@ -823,7 +823,9 @@ function InvoiceForm({ invoice, onCancel, onSaved }) {
 
   const handleSave = async () => {
     setError("");
-    const used = rows.filter((r) => r.productName.trim() || r.desc.trim());
+    const used = rows.filter(
+      (r) => r.itemId || r.productName.trim() || r.desc.trim() || num(r.qty) > 0 || num(r.rate) > 0
+    );
 
     const registrationType =
       clientExtra.registrationType || (h.ntn.trim() ? "Registered" : "Unregistered");
