@@ -711,12 +711,9 @@ function InvoiceForm({ invoice, onCancel, onSaved }) {
   );
   const [otherCharges, setOtherCharges] = useState(invoice?.otherChargesAmount ? String(invoice.otherChargesAmount) : "");
   const [ghPct, setGhPct] = useState(invoice?.gh236Pct ? String(invoice.gh236Pct) : "");
-  const [ghAmtOverride, setGhAmtOverride] = useState(() => {
-    if (!invoice) return null;
-    const stored = r2(invoice.gh236Amount);
-    const derived = r2((num(invoice.netAmount) * num(invoice.gh236Pct)) / 100);
-    return stored !== derived ? String(stored) : null;
-  }); // null = derive from percent
+  const [ghAmtOverride, setGhAmtOverride] = useState(
+    invoice && !num(invoice.gh236Pct) && num(invoice.gh236Amount) ? String(invoice.gh236Amount) : null
+  ); // null = derive from percent
   const [cash, setCash] = useState(invoice?.receivedAmount ? String(invoice.receivedAmount) : "");
 
   const [customers, setCustomers] = useState([]);
