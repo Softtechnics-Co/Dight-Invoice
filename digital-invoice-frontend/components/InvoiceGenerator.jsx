@@ -69,7 +69,7 @@ const num = (v) => {
 };
 const r2 = (v) => Math.round(num(v) * 100) / 100;
 const fix2 = (v) =>
-  Math.round(num(v)).toLocaleString("en-US");
+  num(v).toLocaleString("en-US", { minimumFractionDigits: 0, maximumFractionDigits: 2 });
 const money = (v) =>
   "Rs " + num(v).toLocaleString("en-PK", { minimumFractionDigits: 0, maximumFractionDigits: 2 });
 const todayISO = () => new Date().toISOString().slice(0, 10);
