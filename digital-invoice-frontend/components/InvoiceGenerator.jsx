@@ -69,6 +69,8 @@ const fix2 = (v) =>
   num(v).toLocaleString("en-US", { minimumFractionDigits: 0, maximumFractionDigits: 0 });
 const money = (v) =>
   "Rs " + num(v).toLocaleString("en-PK", { minimumFractionDigits: 0, maximumFractionDigits: 0 });
+const rateMoney = (v) =>
+  "Rs " + num(v).toLocaleString("en-PK", { minimumFractionDigits: 0, maximumFractionDigits: 2 });
 const todayISO = () => new Date().toISOString().slice(0, 10);
 const isoDate = (d) => (d ? String(d).slice(0, 10) : "");
 const uid = () => Math.random().toString(36).slice(2) + Date.now().toString(36);
@@ -524,7 +526,7 @@ function InvoiceView({ id, onBack, onEdit }) {
                   <td className="py-2 pr-2 text-xs">{it.hsCode}</td>
                   <td className="py-2 pr-2 text-right">{it.qty}</td>
                   <td className="py-2 pr-2 text-xs">{it.uom}</td>
-                  <td className="py-2 pr-2 text-right font-mono">{money(it.rate)}</td>
+                  <td className="py-2 pr-2 text-right font-mono">{rateMoney(it.rate)}</td>
                   <td className="py-2 pr-2 text-right font-mono">{money(it.amount)}</td>
                   <td className="py-2 pr-2 text-right font-mono">{money(it.discountAmount)}</td>
                   <td className="py-2 pr-2 text-right">{it.taxRatePct ?? 0}%</td>
