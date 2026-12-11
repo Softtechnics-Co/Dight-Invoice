@@ -66,9 +66,9 @@ const UOM_OPTIONS = [
 const num = (v) => Number(v) || 0;
 const r2 = (v) => Math.round(num(v) * 100) / 100;
 const fix2 = (v) =>
-  num(v).toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+  num(v).toLocaleString("en-US", { minimumFractionDigits: 0, maximumFractionDigits: 0 });
 const money = (v) =>
-  "Rs " + num(v).toLocaleString("en-PK", { minimumFractionDigits: 0, maximumFractionDigits: 2 });
+  "Rs " + num(v).toLocaleString("en-PK", { minimumFractionDigits: 0, maximumFractionDigits: 0 });
 const todayISO = () => new Date().toISOString().slice(0, 10);
 const isoDate = (d) => (d ? String(d).slice(0, 10) : "");
 const uid = () => Math.random().toString(36).slice(2) + Date.now().toString(36);
@@ -1257,7 +1257,7 @@ function InvoiceForm({ invoice, onCancel, onSaved }) {
             type="number"
             min="0"
             step="any"
-            placeholder="0.00"
+            placeholder="0"
             className={`${inputCls} text-right`}
             value={otherCharges}
             onChange={(e) => setOtherCharges(e.target.value)}
@@ -1296,7 +1296,7 @@ function InvoiceForm({ invoice, onCancel, onSaved }) {
             type="number"
             min="0"
             step="any"
-            placeholder="0.00"
+            placeholder="0"
             className={`${inputCls} text-right`}
             value={ghAmtOverride !== null ? ghAmtOverride : totals.ghDerived === 0 ? "" : String(totals.ghDerived)}
             onChange={(e) => setGhAmtOverride(e.target.value)}
@@ -1316,7 +1316,7 @@ function InvoiceForm({ invoice, onCancel, onSaved }) {
             type="number"
             min="0"
             step="any"
-            placeholder="0.00"
+            placeholder="0"
             className={`${inputCls} text-right`}
             value={cash}
             onChange={(e) => setCash(e.target.value)}
