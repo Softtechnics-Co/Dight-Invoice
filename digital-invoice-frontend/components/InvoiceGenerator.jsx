@@ -617,7 +617,7 @@ const COLS = [
   ["Quantity / Electricity Units", 110],
   ["UoM", 140],
   ["Rate", 90],
-  ["Fixed / Notified value or Retail Price", 120],
+  ["value or Retail Price", 120],
   ["Sale Type", 210],
   ["SRO / Schedule No.", 110],
   ["Item Sr. No.", 110],
