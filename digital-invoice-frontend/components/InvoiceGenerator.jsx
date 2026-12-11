@@ -615,7 +615,7 @@ const COLS = [
   ["UoM", 140],
   ["Rate", 90],
   ["Value of Sales Excl. ST", 110],
-  ["Fixed / Notified value or Retail Price", 120],
+  ["Value or Retail Price", 120],
   ["Sale Type", 210],
   ["SRO / Schedule No.", 110],
   ["Item Sr. No.", 110],
