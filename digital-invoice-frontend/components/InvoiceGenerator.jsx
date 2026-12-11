@@ -615,7 +615,7 @@ const COLS = [
   ["UoM", 140],
   ["Rate", 90],
   ["Value of Sales Excl. ST", 110],
-  ["Value or Retail Price", 120],
+  ["Fixed / Notified value or Retail Price", 120],
   ["Sale Type", 210],
   ["SRO / Schedule No.", 110],
   ["Item Sr. No.", 110],
@@ -649,7 +649,7 @@ function Lbl({ children, req }) {
   );
 }
 
-function rowFromInvoiceItem(it, fallbackSaleType) {
+function rowFromInvoiceItem(it, fallbackSaleType, invoiceTaxPct = 0, invoiceDiscountPct = 0) {
   const s = (v) => (v === null || v === undefined || v === 0 ? "" : String(v));
   return {
     id: uid(),
@@ -667,8 +667,8 @@ function rowFromInvoiceItem(it, fallbackSaleType) {
     saleType: it.saleType || fallbackSaleType,
     sroId: it.sroId || "",
     sroItemNo: it.sroItemNo || "",
-    discountPct: s(it.discountPct),
-    taxRatePct: s(it.taxRatePct),
+    discountPct: s(it.discountPct || invoiceDiscountPct),
+    taxRatePct: s(it.taxRatePct ?? invoiceTaxPct),
     whtAmount: s(it.whtAmount),
     extraTax: s(it.extraTax),
     fedPayable: s(it.fedPayable),
@@ -704,14 +704,17 @@ function InvoiceForm({ invoice, onCancel, onSaved }) {
   );
   const [rows, setRows] = useState(() =>
     invoice?.items?.length
-      ? invoice.items.map((it) => rowFromInvoiceItem(it, invoice.saleTaxType || DEFAULT_SALE_TAX_TYPE))
+      ? invoice.items.map((it) => rowFromInvoiceItem(it, invoice.saleTaxType || DEFAULT_SALE_TAX_TYPE, invoice.taxPct, invoice.discountPct))
       : [emptyRow()]
   );
   const [otherCharges, setOtherCharges] = useState(invoice?.otherChargesAmount ? String(invoice.otherChargesAmount) : "");
   const [ghPct, setGhPct] = useState(invoice?.gh236Pct ? String(invoice.gh236Pct) : "");
-  const [ghAmtOverride, setGhAmtOverride] = useState(
-    invoice && !num(invoice.gh236Pct) && num(invoice.gh236Amount) ? String(invoice.gh236Amount) : null
-  ); // null = derive from percent
+  const [ghAmtOverride, setGhAmtOverride] = useState(() => {
+    if (!invoice) return null;
+    const stored = r2(invoice.gh236Amount);
+    const derived = r2((num(invoice.netAmount) * num(invoice.gh236Pct)) / 100);
+    return stored !== derived ? String(stored) : null;
+  }); // null = derive from percent
   const [cash, setCash] = useState(invoice?.receivedAmount ? String(invoice.receivedAmount) : "");
 
   const [customers, setCustomers] = useState([]);
