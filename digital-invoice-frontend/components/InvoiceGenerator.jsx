@@ -617,7 +617,6 @@ const COLS = [
   ["Quantity / Electricity Units", 110],
   ["UoM", 140],
   ["Rate", 90],
-  ["Value of Sales Excl. ST", 110],
   ["Fixed / Notified value or Retail Price", 120],
   ["Sale Type", 210],
   ["SRO / Schedule No.", 110],
@@ -1154,9 +1153,6 @@ function InvoiceForm({ invoice, onCancel, onSaved }) {
                   </td>
                   <td className="p-1">
                     <input type="text" inputMode="decimal" className={`${cellCls} text-right`} value={r.rate} onChange={set("rate")} />
-                  </td>
-                  <td className="p-1">
-                    <div className={roCls}>{fix2(c.amount)}</div>
                   </td>
                   <td className="p-1">
                     <input type="text" inputMode="decimal" className={`${cellCls} text-right`} value={r.retailValue} onChange={set("retailValue")} />
